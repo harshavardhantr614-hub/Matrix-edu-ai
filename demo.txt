@@ -1,0 +1,19 @@
+Students (email — suggested password)
+
+stu1@demo.com — demo123
+stu2@demo.com — demo123
+stu3@demo.com — demo123
+stu4@demo.com — demo123
+stu5@demo.com — demo123
+
+Teachers (email — suggested password)
+
+alice.teacher@demo.com — demo123
+bob.teacher@demo.com — demo123
+carla.teacher@demo.com — demo123
+dan.teacher@demo.com — demo123
+elaine.teacher@demo.com — demo123
+
+Admin (email — suggested password)
+
+admin@demo.com — demo123

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - EduAI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .signup-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .signup-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .signup-header h1 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .signup-header p {
+            color: #666;
+        }
+
+        .signup-form-wrapper {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+
+        .terms-checkbox {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .terms-checkbox input {
+            width: auto;
+            margin-right: 0.5rem;
+            margin-top: 0.2rem;
+            cursor: pointer;
+        }
+
+        .terms-checkbox label {
+            margin: 0;
+            font-weight: normal;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .terms-checkbox a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .terms-checkbox a:hover {
+            text-decoration: underline;
+        }
+
+        .signup-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .signup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .signup-container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🎓 EduAI</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Signup Container -->
+    <div class="signup-container">
+        <div class="signup-header">
+            <h1>Join EduAI Today</h1>
+            <p>Create your account and start learning with AI-powered education</p>
+        </div>
+
+        <div class="signup-form-wrapper">
+            <form id="signup-form" onsubmit="handleSignup(event)">
+                <!-- User Type Selection -->
+                <div class="form-group">
+                    <label for="user-type">I am a:</label>
+                    <select id="user-type" required>
+                        <option value="">Select your role</option>
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="full-name">Full Name</label>
+                    <input type="text" id="full-name" placeholder="Enter your full name" required>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <!-- Password -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <input type="password" id="confirm-password" placeholder="Confirm password" required>
+                    </div>
+                </div>
+
+                <!-- Phone (Optional) -->
+                <div class="form-group">
+                    <label for="phone">Phone Number (Optional)</label>
+                    <input type="tel" id="phone" placeholder="Your phone number">
+                </div>
+
+                <!-- Country -->
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <input type="text" id="country" placeholder="Your country" required>
+                </div>
+
+                <!-- Terms & Conditions -->
+                <div class="terms-checkbox">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="signup-btn">Create Account</button>
+
+                <!-- Login Link -->
+                <div class="login-link">
+                    Already have an account? <a href="login.html">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About EduAI</h4>
+                <p>
+                    EduAI is an AI-powered education platform dedicated to making quality learning accessible to everyone worldwide.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="#">Courses</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">API</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 EduAI. All rights reserved. | Empowering Education Through AI</p>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot -->
+    <button class="chatbot-button" onclick="toggleChatbot()" title="Chat with AI">💬</button>
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <h3>EduAI Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message message-ai">
+                <div class="message-icon">🤖</div>
+                <div>
+                    <div class="message-text">Welcome to EduAI! Excited to see you joining us. Any questions about signing up?</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="chatbot-send" onclick="sendChatMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin() {
+            window.location.href = 'login.html';
+        }
+
+        // AI Chatbot Functions
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot-container');
+            chatbot.classList.toggle('active');
+            if (chatbot.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message message-${sender}`;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-icon">🤖</div>
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+
+            if (message.includes('student') || message.includes('teacher')) {
+                return 'Choose your role above - Student (for learning) or Teacher (for teaching). Select what describes you best!';
+            }
+            if (message.includes('email') || message.includes('password')) {
+                return 'Enter a valid email and create a strong password. This will be your login credentials. Make sure to remember them!';
+            }
+            if (message.includes('role') || message.includes('difference')) {
+                return '👨‍🎓 Students: Browse courses, enroll, and learn! 👨‍🏫 Teachers: Create courses and manage students! Choose what fits you!';
+            }
+            if (message.includes('already') || message.includes('account') || message.includes('login')) {
+                return 'Already have an account? Click the Login link above to sign in instead of creating a new account!';
+            }
+            if (message.includes('help') || message.includes('problem')) {
+                return 'Need help signing up? Fill in all fields, choose your role, and click Sign Up. Let me know if there\'s any issue!';
+            }
+            return 'Great to have you joining! 🎉 Ask about choosing your role, registration requirements, or any signup assistance!';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            
+            const userType = document.getElementById('user-type').value;
+            const fullName = document.getElementById('full-name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            if (!userType) {
+                alert('Please select your role');
+                return;
+            }
+
+            // Store user data in localStorage
+            localStorage.setItem('userType', userType);
+            localStorage.setItem('userName', fullName);
+            localStorage.setItem('userEmail', email);
+
+            // Add user to students or teachers array for admin analytics
+            if (userType === 'student') {
+                const students = JSON.parse(localStorage.getItem('students')) || [];
+                students.push({
+                    email: email,
+                    name: fullName,
+                    createdAt: new Date().toLocaleDateString()
+                });
+                localStorage.setItem('students', JSON.stringify(students));
+            } else if (userType === 'teacher') {
+                const teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+                teachers.push({
+                    email: email,
+                    name: fullName,
+                    createdAt: new Date().toLocaleDateString()
+                });
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+            }
+
+            alert('Account created successfully! Redirecting to login...');
+            
+            // Redirect based on user type
+            if (userType === 'student') {
+                window.location.href = 'student-dashboard.html';
+            } else {
+                window.location.href = 'teacher-dashboard.html';
+            }
+        }
+    </script>
+</body>
+</html>

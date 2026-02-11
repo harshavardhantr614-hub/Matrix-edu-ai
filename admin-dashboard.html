@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - EduAI</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card h3 {
+            color: #999;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            color: #4caf50;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.negative {
+            color: #ff6b6b;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            grid-column: 1 / -1;
+        }
+
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .growth-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            grid-column: 1 / -1;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ratio-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .ratio-card h3 {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ratio-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 80px;
+            width: 250px;
+            background: white;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+            color: #667eea;
+        }
+
+        .sidebar-item.active {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: #999;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 0.6rem 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            grid-column: 1 / -1;
+        }
+
+        .table-container table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-container th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .table-container td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table-container tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .badge-student {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-teacher {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-active {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🎓 EduAI Admin</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-item active" onclick="showSection('overview')">
+            📊 Overview
+        </div>
+        <div class="sidebar-item" onclick="showSection('users')">
+            👥 Users & Growth
+        </div>
+        <div class="sidebar-item" onclick="showSection('user-management')">
+            🔑 User Management
+        </div>
+        <div class="sidebar-item" onclick="showSection('courses')">
+            📚 Courses Analytics
+        </div>
+        <div class="sidebar-item" onclick="showSection('assignments')">
+            ✏️ Assignments
+        </div>
+        <div class="sidebar-item" onclick="showSection('engagement')">
+            🔥 Engagement
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+
+        <!-- Overview Section -->
+        <div id="overview-section">
+            <div class="dashboard-header">
+                <h1>📊 Admin Dashboard</h1>
+                <p>Platform Growth & Analytics</p>
+            </div>
+
+            <div class="section-header">
+                <h2>Platform Statistics</h2>
+            </div>
+
+            <div class="growth-grid">
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <div class="stat-value" id="total-students">0</div>
+                    <div class="stat-change" id="student-change">↑ 0% from last month</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Teachers</h3>
+                    <div class="stat-value" id="total-teachers">0</div>
+                    <div class="stat-change" id="teacher-change">↑ 0% from last month</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Courses</h3>
+                    <div class="stat-value" id="total-courses">0</div>
+                    <div class="stat-change" id="course-change">↑ 0 new courses this month</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Assignments</h3>
+                    <div class="stat-value" id="total-assignments">0</div>
+                    <div class="stat-change" id="assignment-change">↑ 0 assignments created</div>
+                </div>
+
+                <div class="ratio-card">
+                    <h3>Student:Teacher Ratio</h3>
+                    <div class="ratio-value" id="student-teacher-ratio">0:0</div>
+                </div>
+
+                <div class="ratio-card">
+                    <h3>Avg Students per Course</h3>
+                    <div class="ratio-value" id="avg-students-course">0</div>
+                </div>
+            </div>
+
+            <!-- Growth Chart -->
+            <div class="chart-container">
+                <h3>User Growth Over Time</h3>
+                <canvas id="growthChart"></canvas>
+            </div>
+
+            <!-- Engagement Chart -->
+            <div class="chart-container">
+                <h3>Course Activity</h3>
+                <canvas id="courseChart"></canvas>
+            </div>
+
+            <!-- AI Settings -->
+            <div class="chart-container">
+                <h3>AI Settings</h3>
+                <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                    <label style="font-weight:600">Admin Token (for KB management)</label>
+                    <div style="display:flex;gap:0.5rem;align-items:center;">
+                        <input id="admin-token-input" placeholder="paste admin token" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px;width:60%">
+                        <button id="admin-token-save" style="padding:0.5rem 0.8rem;border-radius:6px;background:#667eea;color:#fff;border:none">Save</button>
+                        <button id="admin-token-clear" style="padding:0.5rem 0.8rem;border-radius:6px;background:#eee;border:1px solid #ddd">Clear</button>
+                        <div id="admin-token-status" style="color:#666;font-size:0.9rem;margin-left:0.5rem"></div>
+                    </div>
+
+                    <label style="font-weight:600">Add Knowledge (for retrieval)</label>
+                    <input id="kb-title" placeholder="Title" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px;width:100%">
+                    <textarea id="kb-content" placeholder="Paste helpful content or notes here" style="padding:0.6rem;border:1px solid #ddd;border-radius:6px;width:100%;min-height:80px"></textarea>
+                    <div style="display:flex;gap:0.5rem;align-items:center;">
+                        <button id="kb-add-btn" style="background:#4caf50;color:white;border:none;padding:0.6rem 1rem;border-radius:6px;">Add Knowledge</button>
+                        <div id="kb-add-status" style="color:#666;font-size:0.9rem"></div>
+                    </div>
+
+                    <div>
+                        <h4 style="margin:0.5rem 0">Knowledge Base</h4>
+                        <ul id="kb-list" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.5rem"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Section -->
+        <div id="users-section" style="display: none;">
+            <div class="dashboard-header">
+                <h1>👥 Users & Growth Analysis</h1>
+                <p>Student and Teacher Statistics</p>
+            </div>
+
+            <div class="section-header">
+                <h2>Detailed User Metrics</h2>
+            </div>
+
+            <div class="growth-grid">
+                <div class="stat-card">
+                    <h3>Active Students (This Month)</h3>
+                    <div class="stat-value" id="active-students">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>New Students (This Month)</h3>
+                    <div class="stat-value" id="new-students">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Active Teachers (This Month)</h3>
+                    <div class="stat-value" id="active-teachers">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>New Teachers (This Month)</h3>
+                    <div class="stat-value" id="new-teachers">0</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Student vs Teacher Growth</h3>
+                <canvas id="userGrowthChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Courses Section -->
+        <div id="courses-section" style="display: none;">
+            <div class="dashboard-header">
+                <h1>📚 Course Analytics</h1>
+                <p>Course Performance & Enrollment</p>
+            </div>
+
+            <div class="section-header">
+                <h2>Course Metrics</h2>
+            </div>
+
+            <div class="growth-grid">
+                <div class="stat-card">
+                    <h3>Total Courses Created</h3>
+                    <div class="stat-value" id="courses-created">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Most Popular Course</h3>
+                    <div id="popular-course" style="font-size: 1.2rem; color: #667eea; margin-top: 0.5rem;">No data</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Avg Enrollments per Course</h3>
+                    <div class="stat-value" id="avg-enrollments">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Enrollments</h3>
+                    <div class="stat-value" id="total-enrollments">0</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Top 10 Most Enrolled Courses</h3>
+                <canvas id="enrollmentChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Assignments Section -->
+        <div id="assignments-section" style="display: none;">
+            <div class="dashboard-header">
+                <h1>✏️ Assignment Analytics</h1>
+                <p>Assignment Creation & Completion</p>
+            </div>
+
+            <div class="section-header">
+                <h2>Assignment Metrics</h2>
+            </div>
+
+            <div class="growth-grid">
+                <div class="stat-card">
+                    <h3>Total Assignments</h3>
+                    <div class="stat-value" id="total-assign">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Assignments This Month</h3>
+                    <div class="stat-value" id="monthly-assign">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Average Points per Assignment</h3>
+                    <div class="stat-value" id="avg-points">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Most Active Course (Assignments)</h3>
+                    <div id="active-course" style="font-size: 1.2rem; color: #667eea; margin-top: 0.5rem;">No data</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engagement Section -->
+        <div id="engagement-section" style="display: none;">
+            <div class="dashboard-header">
+                <h1>🔥 Engagement Analytics</h1>
+                <p>Platform Engagement Metrics</p>
+            </div>
+
+            <div class="section-header">
+                <h2>Engagement Overview</h2>
+            </div>
+
+            <div class="growth-grid">
+                <div class="stat-card">
+                    <h3>Average Courses per Student</h3>
+                    <div class="stat-value" id="avg-courses-student">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Active Enrollments</h3>
+                    <div class="stat-value" id="active-enrollments">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Teachers Creating Content</h3>
+                    <div class="stat-value" id="active-content-teachers">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Assignments Given</h3>
+                    <div class="stat-value" id="total-assignments-given">0</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Platform Activity Heatmap</h3>
+                <canvas id="activityChart"></canvas>
+            </div>
+        </div>
+
+        <!-- User Management Section -->
+        <div id="user-management-section" style="display: none;">
+            <div class="dashboard-header">
+                <h1>🔑 User Management</h1>
+                <p>Manage All Users & Deletion Requests</p>
+            </div>
+
+            <div class="section-header">
+                <h2>👥 All Users</h2>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Type</th>
+                            <th>Contact</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <tr><td colspan="6" style="text-align: center; padding: 2rem; color: #999;">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-header" style="margin-top: 3rem;">
+                <h2>⚠️ Deletion Requests</h2>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Type</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deletion-requests-table-body">
+                        <tr><td colspan="6" style="text-align: center; padding: 2rem; color: #999;">No deletion requests</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot -->
+    <button class="chatbot-button" onclick="toggleChatbot()" title="Chat with AI">💬</button>
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <h3>Admin Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message message-ai">
+                <div class="message-icon">🤖</div>
+                <div>
+                    <div class="message-text">Welcome Admin! How can I assist you with platform management?</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="chatbot-send" onclick="sendChatMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        let growthChart, courseChart, userGrowthChart, enrollmentChart, activityChart;
+
+        window.addEventListener('load', () => {
+            const userType = localStorage.getItem('userType');
+            if (userType !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadAdminDashboard();
+        });
+
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+
+            // Update sidebar
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Refresh dashboard data to ensure latest analytics are displayed
+            loadAdminDashboard();
+
+            // Reinitialize charts for the new section
+            if (section === 'overview') {
+                setTimeout(() => {
+                    if (growthChart) growthChart.resize();
+                    if (courseChart) courseChart.resize();
+                }, 100);
+            } else if (section === 'users') {
+                setTimeout(() => {
+                    if (userGrowthChart) userGrowthChart.resize();
+                }, 100);
+            } else if (section === 'courses') {
+                setTimeout(() => {
+                    if (enrollmentChart) enrollmentChart.resize();
+                }, 100);
+            } else if (section === 'engagement') {
+                setTimeout(() => {
+                    if (activityChart) activityChart.resize();
+                }, 100);
+            } else if (section === 'user-management') {
+                loadUserManagement();
+            }
+        }
+
+        function loadAdminDashboard() {
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+
+            // Basic calculations
+            const totalStudents = students.length;
+            const totalTeachers = teachers.length;
+            const totalCourses = courses.length;
+            const totalAssignments = assignments.length;
+
+            // Update statistics
+            document.getElementById('total-students').textContent = totalStudents;
+            document.getElementById('total-teachers').textContent = totalTeachers;
+            document.getElementById('total-courses').textContent = totalCourses;
+            document.getElementById('total-assignments').textContent = totalAssignments;
+
+            // Calculate additional metrics
+            const ratio = totalTeachers > 0 ? (totalStudents / totalTeachers).toFixed(1) : 0;
+            document.getElementById('student-teacher-ratio').textContent = totalStudents + ':' + totalTeachers;
+
+            // Average students per course
+            const avgStudentsPerCourse = totalCourses > 0 ? (enrolledCourses.length / totalCourses).toFixed(1) : 0;
+            document.getElementById('avg-students-course').textContent = avgStudentsPerCourse;
+
+            // Enrollment counts by course
+            const courseEnrollments = {};
+            courses.forEach(course => {
+                courseEnrollments[course.id] = enrolledCourses.split(',').filter(id => id === course.id).length;
+            });
+
+            // Find most popular course
+            const mostPopularCourse = courses.length > 0 
+                ? courses.reduce((max, c) => (courseEnrollments[c.id] > courseEnrollments[max.id] ? c : max))
+                : null;
+            document.getElementById('popular-course').textContent = mostPopularCourse ? mostPopularCourse.name : 'No courses yet';
+
+            // Course metrics
+            document.getElementById('courses-created').textContent = totalCourses;
+            document.getElementById('total-enrollments').textContent = enrolledCourses.length;
+            document.getElementById('avg-enrollments').textContent = totalCourses > 0 ? (enrolledCourses.length / totalCourses).toFixed(1) : 0;
+
+            // Assignment metrics
+            document.getElementById('total-assign').textContent = totalAssignments;
+            document.getElementById('monthly-assign').textContent = calculateThisMonthAssignments(assignments);
+            const avgPoints = totalAssignments > 0 ? (assignments.reduce((sum, a) => sum + (parseInt(a.points) || 0), 0) / totalAssignments).toFixed(0) : 0;
+            document.getElementById('avg-points').textContent = avgPoints;
+
+            // Most active course (assignments)
+            const courseAssignmentCount = {};
+            assignments.forEach(a => {
+                courseAssignmentCount[a.courseId] = (courseAssignmentCount[a.courseId] || 0) + 1;
+            });
+            const mostActiveAssignmentCourse = courses.find(c => courseAssignmentCount[c.id] === Math.max(...Object.values(courseAssignmentCount), 0));
+            document.getElementById('active-course').textContent = mostActiveAssignmentCourse ? mostActiveAssignmentCourse.name : 'No assignments yet';
+
+            // Engagement metrics
+            document.getElementById('avg-courses-student').textContent = totalStudents > 0 ? (enrolledCourses.length / totalStudents).toFixed(1) : 0;
+            document.getElementById('active-enrollments').textContent = enrolledCourses.length;
+            document.getElementById('active-content-teachers').textContent = teachers.filter(t => courses.some(c => c.createdBy === t.email)).length;
+            document.getElementById('total-assignments-given').textContent = totalAssignments;
+
+            // Active users
+            document.getElementById('active-students').textContent = totalStudents;
+            document.getElementById('new-students').textContent = calculateThisMonthUsers(students, 'student');
+            document.getElementById('active-teachers').textContent = totalTeachers;
+            document.getElementById('new-teachers').textContent = calculateThisMonthUsers(teachers, 'teacher');
+
+            // Initialize charts
+            initializeCharts(totalStudents, totalTeachers, totalCourses, totalAssignments, courses, enrolledCourses);
+        }
+
+        function calculateThisMonthAssignments(assignments) {
+            const now = new Date();
+            const thisMonth = assignments.filter(a => {
+                const createdDate = new Date(a.createdAt);
+                return createdDate.getMonth() === now.getMonth() && createdDate.getFullYear() === now.getFullYear();
+            });
+            return thisMonth.length;
+        }
+
+        function calculateThisMonthUsers(users, type) {
+            const now = new Date();
+            return users.filter(u => {
+                const userDate = new Date(u.createdAt || now);
+                return userDate.getMonth() === now.getMonth() && userDate.getFullYear() === now.getFullYear();
+            }).length;
+        }
+
+        function initializeCharts(students, teachers, courses, assignments, courseList, enrollments) {
+            // Growth Chart
+            const growthCtx = document.getElementById('growthChart');
+            if (growthCtx) {
+                growthChart = new Chart(growthCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Current'],
+                        datasets: [
+                            {
+                                label: 'Students',
+                                data: [Math.max(0, students - 6), Math.max(0, students - 4), Math.max(0, students - 2), Math.max(0, students - 1), students],
+                                borderColor: '#667eea',
+                                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Teachers',
+                                data: [Math.max(0, teachers - 2), Math.max(0, teachers - 1), teachers, teachers, teachers],
+                                borderColor: '#764ba2',
+                                backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Course Chart
+            const courseCtx = document.getElementById('courseChart');
+            if (courseCtx) {
+                courseChart = new Chart(courseCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Active Courses', 'Total Assignments', 'Total Enrollments'],
+                        datasets: [{
+                            data: [courses, assignments, enrollments.length],
+                            backgroundColor: [
+                                '# 667eea',
+                                '#764ba2',
+                                '#8b5cf6'
+                            ],
+                            borderColor: ['#fff', '#fff', '#fff'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+
+            // User Growth Chart
+            const userCtx = document.getElementById('userGrowthChart');
+            if (userCtx) {
+                userGrowthChart = new Chart(userCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Students', 'Teachers'],
+                        datasets: [{
+                            label: 'Total Users',
+                            data: [students, teachers],
+                            backgroundColor: ['#667eea', '#764ba2']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Enrollment Chart
+            const enrollmentCtx = document.getElementById('enrollmentChart');
+            if (enrollmentCtx) {
+                const courseNames = courseList.slice(0, 10).map(c => c.name);
+                const enrollmentCounts = courseList.slice(0, 10).map(c => 
+                    enrollments.split(',').filter(id => id === c.id).length
+                );
+
+                enrollmentChart = new Chart(enrollmentCtx, {
+                    type: 'horizontalBar' in Chart ? 'bar' : 'bar',
+                    data: {
+                        labels: courseNames,
+                        datasets: [{
+                            label: 'Enrollments',
+                            data: enrollmentCounts,
+                            backgroundColor: '#667eea'
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Activity Chart
+            const activityCtx = document.getElementById('activityChart');
+            if (activityCtx) {
+                activityChart = new Chart(activityCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [
+                            {
+                                label: 'Enrollments',
+                                data: [enrollments.length > 0 ? Math.floor(enrollments.length / 7) : 0, Math.floor(enrollments.length / 7) + 1, Math.floor(enrollments.length / 7), Math.floor(enrollments.length / 7) + 2, Math.floor(enrollments.length / 7) + 1, Math.floor(enrollments.length / 7), Math.floor(enrollments.length / 7) + 1],
+                                backgroundColor: '#667eea'
+                            },
+                            {
+                                label: 'Assignments',
+                                data: [Math.floor(assignments / 7), Math.floor(assignments / 7) + 1, Math.floor(assignments / 7), Math.floor(assignments / 7), Math.floor(assignments / 7) + 1, 0, 0],
+                                backgroundColor: '#764ba2'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('userType');
+            localStorage.removeItem('userEmail');
+            window.location.href = 'login.html';
+        }
+
+        // AI Chatbot Functions
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot-container');
+            chatbot.classList.toggle('active');
+            if (chatbot.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message message-${sender}`;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-icon">🤖</div>
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                            <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+
+            // 1. Overview & Analytics
+            if (message.includes('overview') || message.includes('analytics') || message.includes('dashboard') || message.includes('metrics')) {
+                return `📊 **Platform Analytics Overview**
+
+**Key Metrics to Monitor:**
+- **Total Students:** ${students.length}
+- **Total Teachers:** ${teachers.length}
+- **Total Courses:** ${courses.length}
+- **Platform Health:** Active and growing
+
+**Dashboard Sections:**
+
+**1. Overview**
+- Total user counts
+- Course enrollment rates
+- Daily active users
+- Growth trends
+
+**2. User Management**
+- All registered users
+- Deletion requests
+- User activity status
+- Manage access
+
+**3. Course Analytics**
+- Popular courses
+- Enrollment data
+- Course completion rates
+- Student engagement
+
+**4. Assignment Tracking**
+- Total assignments
+- Submission rates
+- Grading status
+- Performance metrics
+
+**5. System Health**
+- Platform stability
+- Data integrity
+- Performance metrics
+- Security status
+
+What specific metrics would you like to focus on?`;
+            }
+
+            // 2. User Management & Growth
+            if (message.includes('user') || message.includes('student') || message.includes('teacher') || message.includes('enrollment') || message.includes('growth')) {
+                return `👥 **User Management & Growth**
+
+**Monitor User Growth:**
+1. Check **User Management** section
+2. View all registered users
+3. See student and teacher metrics
+4. Track account creation dates
+5. Monitor engagement metrics
+
+**User Analytics:**
+✅ Active users vs inactive
+✅ User retention rates
+✅ Course enrollment per user
+✅ Average time spent learning
+✅ Completion rates
+
+**Managing Users:**
+📌 View all user profiles
+📌 See user activity status
+📌 Process deletion requests
+📌 Update user information
+📌 Manage user roles
+
+**Growth Optimization:**
+- Monitor sign-up trends
+- Track retention rates
+- Identify inactive users
+- Promote engagement
+- Improve user experience
+
+**Current Status:**
+- Students: ${students.length}
+- Teachers: ${teachers.length}
+- Platform size: Growing
+
+How can we improve growth?`;
+            }
+
+            // 3. Course Management
+            if (message.includes('course') || message.includes('content') || message.includes('curriculum')) {
+                return `📚 **Course Management & Analytics**
+
+**Course Metrics to Track:**
+✅ Course enrollment numbers
+✅ Popular vs struggling courses
+✅ Completion rates
+✅ Student satisfaction
+✅ Assignment/quiz counts
+✅ Materials availability
+
+**Current Courses:** ${courses.length}
+
+**Course Optimization:**
+1. **Popular Courses** - Scale these up
+2. **Low Enrollment** - Review and improve
+3. **High Drop Rate** - Diagnose issues
+4. **Quality Content** - Ensure materials are current
+5. **Teacher Support** - Help struggling instructors
+
+**Analytics to Review:**
+- Enrollment trends
+- Course popularity
+- Student performance by course
+- Time to completion
+- Learning outcomes
+
+**Improving Course Quality:**
+📌 Review course descriptions
+📌 Ensure regular updates
+📌 Monitor teacher performance
+📌 Get student feedback
+📌 Provide teacher training
+
+What courses need attention?`;
+            }
+
+            // 4. Assignment & Learning Analytics
+            if (message.includes('assignment') || message.includes('submission') || message.includes('performance')) {
+                return `📝 **Assignment & Learning Analytics**
+
+**What to Monitor:**
+✅ Assignment submission rates
+✅ Average grades
+✅ Completion timelines
+✅ Teacher grading speed
+✅ Learning patterns
+
+**Performance Indicators:**
+- On-time vs late submissions
+- Grade distribution
+- Student improvement over time
+- Assignment difficulty analysis
+- Common mistake patterns
+
+**Data-Driven Actions:**
+1. **Low Submission Rate** → Review assignment clarity
+2. **Low Grades** → Offer additional resources
+3. **Slow Grading** → Support teachers
+4. **High Improvement** → Celebrate success!
+5. **Patterns in Errors** → Adjust teaching
+
+**Report Analysis:**
+- Monthly submission trends
+- Average turnaround for grades
+- Student growth patterns
+- Course performance trends
+- Teacher effectiveness metrics
+
+**Optimization Tips:**
+- Balanced assignment load
+- Clear submission guidelines
+- Quick teacher feedback
+- Student support resources
+- Progress visibility
+
+Need to analyze specific performance data?`;
+            }
+
+            // 5. System Health & Maintenance
+            if (message.includes('health') || message.includes('system') || message.includes('maintenance') || message.includes('technical') || message.includes('bug') || message.includes('issue')) {
+                return `⚙️ **System Health & Maintenance**
+
+**Platform Monitoring:**
+✅ Data integrity checks
+✅ Performance monitoring
+✅ User access verification
+✅ Content availability
+✅ Backup status
+
+**Regular Maintenance:**
+📌 Daily: Monitor system logs
+📌 Weekly: Backup data
+📌 Monthly: Performance review
+📌 Quarterly: Security audit
+📌 Annually: Infrastructure review
+
+**Common Issues & Solutions:**
+1. **Slow Platform** → Optimize database
+2. **Data Loss** → Restore from backup
+3. **User Access Issues** → Reset credentials
+4. **Missing Content** → Recover from backup
+5. **Bugs** → Document and fix
+
+**Security Checklist:**
+✅ User data encryption
+✅ Secure login system
+✅ Session management
+✅ Privacy compliance
+✅ Regular security updates
+
+**Performance Optimization:**
+- Cache static content
+- Optimize database queries
+- Monitor server load
+- Manage storage
+- Update technologies
+
+**Disaster Recovery:**
+- Regular backups (daily)
+- Tested recovery procedures
+- Documentation
+- Emergency contacts
+- Business continuity plan
+
+Report any technical issues?`;
+            }
+
+            // 6. Strategic Planning
+            if (message.includes('strategy') || message.includes('plan') || message.includes('improve') || message.includes('goal') || message.includes('objective')) {
+                return `🎯 **Strategic Planning & Improvement**
+
+**Platform Growth Strategy:**
+1. **User Acquisition**
+   - Marketing for students
+   - Recruit quality teachers
+   - Partner with schools
+   - Optimize sign-up process
+
+2. **User Retention**
+   - Improve user experience
+   - Quality content
+   - Responsive support
+   - Community building
+
+3. **Course Expansion**
+   - Identify demand
+   - Recruit subject experts
+   - Develop new courses
+   - Quality assurance
+
+4. **Engagement**
+   - Gamification
+   - Social features
+   - Personalized learning
+   - Community forums
+
+**Key Performance Indicators:**
+📊 Monthly Active Users (MAU)
+📊 Course Completion Rate
+📊 Student Retention Rate
+📊 Teacher Satisfaction
+📊 Course Quality Scores
+📊 System Uptime
+
+**Quarterly Goals Process:**
+1. Analyze current metrics
+2. Set realistic targets
+3. Assign responsibilities
+4. Monitor progress
+5. Celebrate achievements
+6. Adjust for next quarter
+
+**Areas for Improvement:**
+- Student engagement
+- Course quality
+- Teacher support
+- Technical performance
+- User experience
+
+**Long-term Vision:**
+- Become leading online learning platform
+- Serve diverse student populations
+- Support quality teaching
+- Maintain platform excellence
+- Foster learning community
+
+What area should we focus on?`;
+            }
+
+            // 7. Deletion Requests & User Issues
+            if (message.includes('delete') || message.includes('removal') || message.includes('request') || message.includes('account closure')) {
+                return `🗑️ **Managing Deletion Requests**
+
+**Processing Deletion Requests:**
+1. Review **Deletion Requests** section
+2. See pending user requests
+3. Approve or reject
+4. Provide feedback to users
+5. Archive data if needed
+
+**Before Approving Deletion:**
+- Check for pending assignments
+- Verify account ownership
+- Look for outstanding grades
+- Note any incomplete courses
+- Save records if needed
+
+**Deletion Process:**
+1. User submits request
+2. Admin reviews
+3. Admin approves/rejects
+4. User notified
+5. Account deleted or recovered
+
+**Policy Considerations:**
+✅ Data retention period
+✅ Academic record preservation
+✅ Grade backup
+✅ Contract completion
+✅ Privacy compliance
+
+**Current Requests:**
+Check the **Deletion Requests** section for pending actions.
+
+**Best Practices:**
+- Respond promptly
+- Provide clear feedback
+- Archive important data
+- Communicate professionally
+- Document decisions
+
+Need help with a specific request?`;
+            }
+
+            // 8. Engagement & Quality
+            if (message.includes('engagement') || message.includes('quality') || message.includes('retention') || message.includes('satisfaction')) {
+                return `💯 **Engagement & Quality Assurance**
+
+**Measuring Engagement:**
+✅ Course completion rates
+✅ Assignment submission rates
+✅ Quiz attempt rates
+✅ Time spent learning
+✅ Material downloads
+✅ Forum participation
+
+**Student Retention Tactics:**
+1. **Welcome sequence** - Onboard new students
+2. **Goal setting** - Help them succeed
+3. **Progress tracking** - Show improvements
+4. **Support** - Address issues quickly
+5. **Community** - Build connections
+6. **Celebrations** - Recognize progress
+
+**Quality Metrics:**
+📌 Course ratings
+📌 Student satisfaction
+📌 Learning outcomes
+📌 Content updates
+📌 Teacher feedback
+📌 Technical performance
+
+**Improvement Initiatives:**
+- Survey students regularly
+- Get teacher feedback
+- Analyze completion data
+- Identify drop-points
+- Implement improvements
+- Communicate changes
+
+**Ongoing Quality Review:**
+- Monthly satisfaction surveys
+- Quarterly content audits
+- Annual strategy review
+- Continuous feedback loops
+- Regular updates
+
+How can we improve engagement?`;
+            }
+
+            // 9. Onboarding & Support
+            if (message.includes('onboard') || message.includes('support') || message.includes('help') || message.includes('training') || message.includes('guide')) {
+                return `🎓 **Onboarding & User Support**
+
+**New User Onboarding:**
+1. **Welcome Email** - Explain platform value
+2. **Tutorial Video** - Quick 5-min tour
+3. **First Steps Guide** - Action items
+4. **Quick Wins** - Easy first victories
+5. **Support Resources** - Help articles, FAQs
+6. **Direct Support** - Contact channel
+
+**For New Students:**
+- Browse and enroll in courses
+- Complete profile
+- Take first quiz
+- Get early feedback
+- Join community
+
+**For New Teachers:**
+- Create first course
+- Upload materials
+- Create assignments
+- Track students
+- Grade work
+
+**Support Channels:**
+📞 Email support
+💬 Chat support
+📚 Knowledge base
+🎥 Video tutorials
+👥 Community forums
+📧 Newsletter
+
+**Teacher Training:**
+- Course creation best practices
+- Assignment design
+- Grading effectively
+- Student engagement
+- Platform features
+
+**Student Support:**
+- How to enroll
+- Using the platform
+- Submitting work
+- Tracking progress
+- Getting help
+
+**Reducing Support Load:**
+- Comprehensive FAQs
+- Video tutorials
+- Community forums
+- Self-service tools
+- Clear documentation
+
+How can we improve support?`;
+            }
+
+            // 10. Hello & General
+            if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
+                return `👋 **Welcome to EduAI Admin Assistant!**
+
+I can help you with:
+
+📊 **Analytics & Metrics**
+✅ Platform overview and KPIs
+✅ User growth trends
+✅ Course performance
+✅ Engagement metrics
+
+👥 **User Management**
+✅ Student and teacher metrics
+✅ Manage enrollments
+✅ Process deletions
+✅ User activity tracking
+
+📚 **Course Management**
+✅ Course analytics
+✅ Popular vs struggling courses
+✅ Enrollment trends
+✅ Content quality
+
+⚙️ **System Management**
+✅ Platform health monitoring
+✅ Technical performance
+✅ Data backups
+✅ Security management
+
+🎯 **Strategic Planning**
+✅ Growth strategy
+✅ Retention improvement
+✅ Quality assurance
+✅ Goal setting
+
+**Current Platform Status:**
+- Students: ${students.length}
+- Teachers: ${teachers.length}
+- Courses: ${courses.length}
+
+**What would you like to focus on?**`;
+            }
+
+            // Default Response
+            return `📈 **EduAI Admin Assistant**
+
+I can help you manage and grow the platform:
+
+**Analytics & Reporting:**
+- User growth metrics
+- Course performance
+- Student engagement
+- Learning outcomes
+- System performance
+
+**User Management:**
+- Manage students and teachers
+- Process deletion requests
+- Monitor user activity
+- Support users
+
+**Course Management:**
+- Track course performance
+- Monitor enrollments
+- Review engagement
+- Identify improvements
+
+**System Administration:**
+- Monitor platform health
+- Manage data
+- Security checks
+- Technical support
+
+**Strategic Planning:**
+- Growth strategies
+- Improvement initiatives
+- Quality assurance
+- Goal setting
+
+**Ask about:**
+- "What are our growth metrics?"
+- "How's platform performance?"
+- "User engagement status?"
+- "Course popularity?"
+- "Strategic recommendations?"
+
+What would you like to focus on?`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // User Management Functions
+        function loadUserManagement() {
+            loadAllUsers();
+            loadDeletionRequests();
+        }
+
+        function loadAllUsers() {
+            const studentsTbody = document.getElementById('users-table-body');
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+
+            let allUsers = [];
+
+            // Add all students
+            students.forEach(s => {
+                allUsers.push({
+                    name: s.name,
+                    email: s.email,
+                    type: 'Student',
+                    contact: s.contact || '-',
+                    createdAt: s.createdAt || '-'
+                });
+            });
+
+            // Add all teachers
+            teachers.forEach(t => {
+                allUsers.push({
+                    name: t.name,
+                    email: t.email,
+                    type: 'Teacher',
+                    contact: t.contact || '-',
+                    createdAt: t.createdAt || '-'
+                });
+            });
+
+            if (allUsers.length === 0) {
+                studentsTbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #999;">No users found</td></tr>';
+                return;
+            }
+
+            studentsTbody.innerHTML = '';
+            allUsers.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${user.name}</strong></td>
+                    <td>${user.email}</td>
+                    <td><span class="badge ${user.type.toLowerCase() === 'student' ? 'badge-student' : 'badge-teacher'}">${user.type}</span></td>
+                    <td>${user.contact}</td>
+                    <td>${user.createdAt}</td>
+                    <td>
+                        <button onclick="deleteUser('${user.email}', '${user.type.toLowerCase()}')" style="background: #ff6b6b; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Delete</button>
+                    </td>
+                `;
+                studentsTbody.appendChild(row);
+            });
+        }
+
+        function deleteUser(email, userType) {
+            if (!confirm(`Are you sure you want to delete this ${userType}? This action cannot be undone.`)) return;
+
+            const arrayKey = userType === 'student' ? 'students' : 'teachers';
+            let users = JSON.parse(localStorage.getItem(arrayKey)) || [];
+            
+            users = users.filter(u => u.email !== email);
+            localStorage.setItem(arrayKey, JSON.stringify(users));
+
+            // Also remove from deletion requests if any
+            let deletionRequests = JSON.parse(localStorage.getItem('accountDeletionRequests')) || [];
+            deletionRequests = deletionRequests.filter(r => r.email !== email);
+            localStorage.setItem('accountDeletionRequests', JSON.stringify(deletionRequests));
+
+            alert(`${userType} ${email} has been deleted successfully`);
+            loadUserManagement();
+        }
+
+        function loadDeletionRequests() {
+            const tbody = document.getElementById('deletion-requests-table-body');
+            const deletionRequests = JSON.parse(localStorage.getItem('accountDeletionRequests')) || [];
+
+            if (deletionRequests.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #999;">No deletion requests</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            deletionRequests.forEach(request => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${request.name}</strong></td>
+                    <td>${request.email}</td>
+                    <td><span class="badge ${request.userType === 'student' ? 'badge-student' : 'badge-teacher'}">${request.userType === 'student' ? 'Student' : 'Teacher'}</span></td>
+                    <td>${request.requestDate}</td>
+                    <td><span class="badge badge-active">${request.status}</span></td>
+                    <td>
+                        <button onclick="approveDeletion('${request.email}', '${request.userType}')" style="background: #4caf50; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem; margin-right: 0.4rem;">Approve</button>
+                        <button onclick="rejectDeletion('${request.email}')" style="background: #ff6b6b; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Reject</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function approveDeletion(email, userType) {
+            if (!confirm(`Approve deletion request for ${email}?`)) return;
+
+            // Delete the user
+            deleteUser(email, userType);
+
+            // Remove from deletion requests
+            let deletionRequests = JSON.parse(localStorage.getItem('accountDeletionRequests')) || [];
+            deletionRequests = deletionRequests.filter(r => r.email !== email);
+            localStorage.setItem('accountDeletionRequests', JSON.stringify(deletionRequests));
+
+            alert(`Deletion request for ${email} has been approved and user deleted`);
+            loadDeletionRequests();
+        }
+
+        function rejectDeletion(email) {
+            if (!confirm(`Reject deletion request for ${email}?`)) return;
+
+            // Remove from deletion requests
+            let deletionRequests = JSON.parse(localStorage.getItem('accountDeletionRequests')) || [];
+            const idx = deletionRequests.findIndex(r => r.email === email);
+            if (idx !== -1) {
+                deletionRequests[idx].status = 'rejected';
+                localStorage.setItem('accountDeletionRequests', JSON.stringify(deletionRequests));
+            }
+
+            alert(`Deletion request for ${email} has been rejected`);
+            loadDeletionRequests();
+        }
+
+
+        async function addKnowledge() {
+            const title = document.getElementById('kb-title').value.trim();
+            const content = document.getElementById('kb-content').value.trim();
+            if (!title || !content) return alert('Provide both title and content');
+            document.getElementById('kb-add-status').textContent = 'Uploading...';
+            try {
+                const res = await fetch('/api/kb/add', {
+                    method: 'POST',
+                    headers: getAdminHeaders({'Content-Type':'application/json'}),
+                    body: JSON.stringify({ title, content })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || JSON.stringify(data));
+                document.getElementById('kb-title').value = '';
+                document.getElementById('kb-content').value = '';
+                document.getElementById('kb-add-status').textContent = 'Added.';
+                setTimeout(()=> document.getElementById('kb-add-status').textContent = '', 2000);
+                renderKBList();
+            } catch (e) {
+                document.getElementById('kb-add-status').textContent = 'Failed: ' + e.message;
+            }
+        }
+
+        async function renderKBList() {
+            try {
+                const res = await fetch('/api/kb/list', { headers: getAdminHeaders() });
+                const kb = await res.json();
+                const ul = document.getElementById('kb-list');
+                ul.innerHTML = '';
+                kb.forEach(item => {
+                    const li = document.createElement('li');
+                    li.style.padding = '0.6rem';
+                    li.style.border = '1px solid #eee';
+                    li.style.borderRadius = '6px';
+                    li.style.background = '#fff';
+                    li.innerHTML = `<strong>${item.title}</strong><div style="color:#666;font-size:0.9rem;margin-top:4px">${item.content.slice(0,200)}${item.content.length>200?'...':''}</div><div style="margin-top:6px"><button onclick="deleteKnowledge(${item.id})" style="background:#ff6b6b;color:#fff;border:none;padding:0.4rem 0.6rem;border-radius:4px">Delete</button></div>`;
+                    ul.appendChild(li);
+                });
+            } catch (e) {
+                console.error('Failed to load KB', e);
+            }
+        }
+
+        async function deleteKnowledge(id) {
+            if (!confirm('Delete this knowledge item?')) return;
+            try {
+                const res = await fetch('/api/kb/' + id, { method: 'DELETE', headers: getAdminHeaders() });
+                const data = await res.json();
+                renderKBList();
+            } catch (e) {
+                console.error('Failed to delete KB', e);
+            }
+        }
+
+        // helper to get admin headers (reads token from localStorage)
+        function getAdminHeaders(extraHeaders) {
+            const headers = Object.assign({}, extraHeaders || {});
+            const token = localStorage.getItem('admin_token');
+            if (token) headers['x-admin-token'] = token;
+            return headers;
+        }
+
+        function saveAdminToken() {
+            const v = document.getElementById('admin-token-input').value.trim();
+            if (!v) return alert('Paste admin token from server .env to save');
+            localStorage.setItem('admin_token', v);
+            document.getElementById('admin-token-status').textContent = 'Saved (local)';
+        }
+
+        function clearAdminToken() {
+            localStorage.removeItem('admin_token');
+            document.getElementById('admin-token-input').value = '';
+            document.getElementById('admin-token-status').textContent = 'Cleared';
+        }
+
+        // attach handler
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('kb-add-btn').addEventListener('click', addKnowledge);
+            document.getElementById('admin-token-save').addEventListener('click', saveAdminToken);
+            document.getElementById('admin-token-clear').addEventListener('click', clearAdminToken);
+            const saved = localStorage.getItem('admin_token');
+            if (saved) document.getElementById('admin-token-input').value = saved;
+            renderKBList();
+        });
+    </script>
+</body>
+</html>

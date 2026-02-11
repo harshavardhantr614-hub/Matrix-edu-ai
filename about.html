@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - EduAI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🎓 EduAI</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- About Section -->
+        <section class="about">
+            <h2>About Us</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>
+                        EduAI is revolutionizing education by combining cutting-edge artificial intelligence with pedagogical expertise. 
+                        Our mission is to make quality education accessible to everyone, regardless of their background or location.
+                    </p>
+                    <h3>Our Vision</h3>
+                    <p>
+                        To create a world where every learner has access to personalized, high-quality education powered by AI technology.
+                    </p>
+                    <h3>What We Offer</h3>
+                    <ul>
+                        <li>Personalized learning paths tailored to your pace</li>
+                        <li>Expert-created courses in various disciplines</li>
+                        <li>AI-powered real-time feedback and guidance</li>
+                        <li>Certifications recognized by industry leaders</li>
+                    </ul>
+                </div>
+                <div class="about-image">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 300px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                        🎓
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About EduAI</h4>
+                <p>
+                    EduAI is an AI-powered education platform dedicated to making quality learning accessible to everyone worldwide.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="#">Courses</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">API</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 EduAI. All rights reserved. | Empowering Education Through AI</p>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot -->
+    <button class="chatbot-button" onclick="toggleChatbot()" title="Chat with AI">💬</button>
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <h3>EduAI Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message message-ai">
+                <div class="message-icon">🤖</div>
+                <div>
+                    <div class="message-text">Hi! I'm your AI learning assistant. How can I help you today?</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="chatbot-send" onclick="sendChatMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin() {
+            window.location.href = 'login.html';
+        }
+
+        function handleSignup() {
+            window.location.href = 'signup.html';
+        }
+
+        // AI Chatbot Functions
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot-container');
+            chatbot.classList.toggle('active');
+            if (chatbot.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message message-${sender}`;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-icon">🤖</div>
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+
+            if (message.includes('about') || message.includes('company') || message.includes('team')) {
+                return 'EduAI is an AI-powered education platform dedicated to making quality learning accessible to everyone. We combine technology with pedagogy to create an amazing learning experience!';
+            }
+            if (message.includes('mission') || message.includes('vision')) {
+                return 'Our mission is to empower learners worldwide through AI-driven education. We believe learning should be personalized, accessible, and engaging for all!';
+            }
+            if (message.includes('learn') || message.includes('how to') || message.includes('teach')) {
+                return 'Learn anything on EduAI! We offer courses in multiple subjects with AI-powered tutoring, interactive assignments, and progress tracking. Join us today!';
+            }
+            if (message.includes('hello') || message.includes('hi')) {
+                return 'Hello! 👋 Welcome to EduAI. How can I help you?';
+            }
+            return 'Great question! 🧠 Feel free to explore our platform and discover amazing courses. What would you like to know?';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAI - AI-Powered Education Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🎓 EduAI</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+                <h1>Learn with AI-Powered Education</h1>
+            <p>Transform your learning experience with personalized AI tutoring, interactive courses, and intelligent assessments.</p>
+            <div class="cta-buttons">
+                <button class="btn-primary" onclick="handleSignup()">Get Started Free</button>
+                <a href="about.html" class="btn-secondary">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Features Section -->
+        <section class="features">
+            <h2>Why Choose EduAI?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Tutoring</h3>
+                    <p>Get personalized tutoring powered by advanced AI algorithms that adapt to your learning style.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Progress Tracking</h3>
+                    <p>Monitor your learning progress with detailed analytics and performance insights.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Smart Assessments</h3>
+                    <p>Take intelligent quizzes that assess your knowledge and identify areas for improvement.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Rich Content</h3>
+                    <p>Access a vast library of courses covering various subjects and skill levels.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>24/7 Available</h3>
+                    <p>Study anytime, anywhere with our always-on platform accessible from any device.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About EduAI</h4>
+                <p>
+                    EduAI is an AI-powered education platform dedicated to making quality learning accessible to everyone worldwide.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="#">Courses</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">API</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; width:100%;">
+                <div>&copy; 2026 EduAI. All rights reserved. | Empowering Education Through AI</div>
+                <div><button id="reset-demo" onclick="resetDemoData()" style="padding:0.35rem 0.6rem; border-radius:6px; border:1px solid #e0e0e0; background:white; cursor:pointer;">Reset Demo Data</button></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot -->
+    <button class="chatbot-button" onclick="toggleChatbot()" title="Chat with AI">💬</button>
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <h3>EduAI Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message message-ai">
+                <div class="message-icon">🤖</div>
+                <div>
+                    <div class="message-text">Hi! I'm your AI learning assistant. How can I help you today?</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="chatbot-send" onclick="sendChatMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin() {
+            window.location.href = 'login.html';
+        }
+
+        function handleSignup() {
+            window.location.href = 'signup.html';
+        }
+
+        // AI Chatbot Functions
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot-container');
+            chatbot.classList.toggle('active');
+            if (chatbot.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            // Simulate AI thinking
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message message-${sender}`;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-icon">🤖</div>
+                        <div>
+                            <div class="message-text">${escapeHtml(text)}</div>
+                            <div class="message-time">${time}</div>
+                        </div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+
+            // Learning & Education
+            if (message.includes('how to') || message.includes('teach') || message.includes('learn')) {
+                return 'Great question! I can help you learn effectively. Try breaking down complex topics into smaller parts, practice regularly, and don\'t hesitate to ask questions. What subject would you like help with?';
+            }
+            if (message.includes('math') || message.includes('calculus') || message.includes('algebra')) {
+                return 'Math is fascinating! Start with the fundamentals, practice problem-solving daily, and visualize concepts. Would you like help with a specific math problem?';
+            }
+            if (message.includes('science') || message.includes('physics') || message.includes('chemistry') || message.includes('biology')) {
+                return 'Science is all around us! The best way to learn is through experiments and real-world examples. Which branch of science interests you?';
+            }
+
+            // Course & Platform
+            if (message.includes('course') || message.includes('enroll')) {
+                return 'You can browse and enroll in courses from our platform. Once enrolled, you\'ll get access to lessons, assignments, and progress tracking. Would you like to explore our courses?';
+            }
+            if (message.includes('assignment')) {
+                return 'Assignments help reinforce your learning! Submit them before the due date, and your teacher will provide feedback. Need help with a specific assignment?';
+            }
+            if (message.includes('progress') || message.includes('grade')) {
+                return 'You can track your progress in the dashboard. Check your scores, completed assignments, and course progress there. Keep practicing to improve!';
+            }
+
+            // Study Tips
+            if (message.includes('study') || message.includes('difficult') || message.includes('stuck')) {
+                return 'Here are some tips: 🎯 Study in short bursts (25 min), 📝 Take notes, 🔄 Repeat concepts, 💬 Ask for help, 🎯 Practice problems. What\'s your challenge?';
+            }
+            if (message.includes('motivation') || message.includes('lazy') || message.includes('procrastinate')) {
+                return 'I understand! 💪 Set small goals, celebrate wins, find a study buddy, and remember your bigger dreams. You\'ve got this! What goal would you like to set?';
+            }
+
+            // Time Management
+            if (message.includes('time') || message.includes('schedule') || message.includes('manage')) {
+                return 'Good time management is key! 📅 Plan your week, prioritize tasks, take breaks, and track your time. What\'s making it hard to manage your time?';
+            }
+
+            // Greetings
+            if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
+                return 'Hello! 👋 I\'m here to help you learn and grow. What can I assist you with today?';
+            }
+            if (message.includes('thank') || message.includes('thanks')) {
+                return 'You\'re welcome! Happy to help. Anything else you\'d like to know?';
+            }
+
+            // Debugging & Help
+            if (message.includes('help') || message.includes('problem') || message.includes('issue')) {
+                return 'I\'m here to help! 🎯 Tell me more about what you\'re struggling with, and I\'ll do my best to guide you through it.';
+            }
+
+            // General learning encouragement
+            return 'That\'s a great question! 🧠 Learning is a journey, and every question is a step forward. Would you like me to explain this concept in more detail or help with something else?';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+    <script>
+        // Demo data seeder for hackathon prototype
+        (function seedDemoDataIfNeeded() {
+            const desiredCourseNames = ['Computer Science', 'Machine Learning', 'Mathematics', 'DBMS', 'DSA'];
+            const existingCourses = JSON.parse(localStorage.getItem('courses')) || [];
+            const seededFlag = localStorage.getItem('demoSeeded');
+
+            // If there are already at least the desired number of courses and seeder ran before, skip
+            if (existingCourses.length >= desiredCourseNames.length && seededFlag) return;
+
+            const now = Date.now();
+
+            // Teachers
+            const teachers = [
+                { email: 'alice.teacher@demo.com', name: 'Alice Johnson', contact: '555-1001', createdAt: new Date().toLocaleDateString() },
+                { email: 'bob.teacher@demo.com', name: 'Bob Smith', contact: '555-1002', createdAt: new Date().toLocaleDateString() },
+                { email: 'carla.teacher@demo.com', name: 'Carla Martinez', contact: '555-1003', createdAt: new Date().toLocaleDateString() },
+                { email: 'dan.teacher@demo.com', name: 'Dan Lee', contact: '555-1004', createdAt: new Date().toLocaleDateString() },
+                { email: 'elaine.teacher@demo.com', name: 'Elaine Wong', contact: '555-1005', createdAt: new Date().toLocaleDateString() }
+            ];
+
+            // Admin
+            const admins = [
+                { email: 'admin@demo.com', name: 'System Administrator', contact: '555-9999', createdAt: new Date().toLocaleDateString() }
+            ];
+
+            // Students
+            const students = [
+                { email: 'stu1@demo.com', name: 'Sam Patel', contact: '555-0101', class: '10A', section: 'Morning', createdAt: new Date().toLocaleDateString() },
+                { email: 'stu2@demo.com', name: 'Maya Khan', contact: '555-0102', class: '10B', section: 'Morning', createdAt: new Date().toLocaleDateString() },
+                { email: 'stu3@demo.com', name: 'Liam Nguyen', contact: '555-0103', class: '10A', section: 'Afternoon', createdAt: new Date().toLocaleDateString() },
+                { email: 'stu4@demo.com', name: 'Noah Garcia', contact: '555-0104', class: '10C', section: 'Morning', createdAt: new Date().toLocaleDateString() },
+                { email: 'stu5@demo.com', name: 'Ava Brown', contact: '555-0105', class: '10B', section: 'Afternoon', createdAt: new Date().toLocaleDateString() }
+            ];
+
+            // Courses
+            const courseNames = desiredCourseNames;
+            const courses = courseNames.map((name, i) => ({
+                id: now + 1000 + i,
+                name: name,
+                description: `Introductory course to ${name}`,
+                icon: 'https://via.placeholder.com/400x200?text=' + encodeURIComponent(name),
+                createdBy: teachers[i % teachers.length].email,
+                createdAt: new Date().toLocaleDateString()
+            }));
+
+            // Assignments (3 per course)
+            const assignments = [];
+            courses.forEach((c, ci) => {
+                for (let a = 1; a <= 3; a++) {
+                    assignments.push({
+                        id: c.id + 100 + a,
+                        title: `${c.name} Assignment ${a}`,
+                        courseId: c.id,
+                        description: `Complete assignment ${a} for ${c.name}`,
+                        dueDate: new Date(Date.now() + (7 * a) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                        points: 100,
+                        createdBy: c.createdBy,
+                        createdAt: new Date().toLocaleDateString()
+                    });
+                }
+            });
+
+            // Quizzes: 5 per course (total 25)
+            const sampleQs = {
+                'Computer Science': [
+                    ['What does CPU stand for?', 'Central Processing Unit','Computer Primary Unit','Central Program Unit','Compute Process Unit','A'],
+                    ['Which is a low-level language?', 'Python','C++','Assembly','Java','C'],
+                    ['What is a pointer used for?', 'Store value','Refer memory address','Loop control','Syntax sugar','B'],
+                    ['OS stands for?', 'Operating System','Open Source','Order Service','Output Stream','A'],
+                    ['Which data structure is FIFO?', 'Stack','Queue','Tree','Graph','B']
+                ],
+                'Machine Learning': [
+                    ['What is supervised learning?', 'Learning without labels','Learning with labels','Clustering only','Dimensionality reduction','B'],
+                    ['Which algorithm is for classification?', 'Linear Regression','KNN','PCA','Apriori','B'],
+                    ['What is overfitting?', 'Model underperforming','Model fits noise','Perfect model','Data imbalance','B'],
+                    ['Loss function measures?', 'Accuracy','Error','Dataset size','Learning rate','B'],
+                    ['Common optimizer?', 'SGD','HTML','CSS','SQL','A']
+                ],
+                'Mathematics': [
+                    ['Derivative of x^2?', '2x','x','x^2','2','A'],
+                    ['Integral of 1/x?', 'ln|x|','x','e^x','1/x^2','A'],
+                    ['Pi is approx?', '2.14','3.14','4.14','1.41','B'],
+                    ['What is a prime?', 'Divisible by many','Only by 1 and itself','Even number','Composite','B'],
+                    ['Pythagoras relates to?', 'Circles','Triangles','Algebra','Probability','B']
+                ],
+                'DBMS': [
+                    ['SQL stands for?', 'Structured Query Language','Simple Query List','Sequential Query Language','Server Query Language','A'],
+                    ['Normalization avoids?', 'Redundancy','Performance','Security','Indexes','A'],
+                    ['Primary key is?', 'Nullable','Unique identifier','Foreign key','Index','B'],
+                    ['JOIN combines?', 'Rows','Columns','Queries','Indexes','A'],
+                    ['ACID relates to?', 'Transactions','Indexes','Views','Triggers','A']
+                ],
+                'DSA': [
+                    ['DFS stands for?', 'Depth-First Search','Data-Flow System','Direct Find Search','Distributed File System','A'],
+                    ['Big-O of binary search?', 'O(n)','O(log n)','O(n log n)','O(1)','B'],
+                    ['Which is LIFO?', 'Queue','Stack','Heap','Tree','B'],
+                    ['Heap is used for?', 'Priority Queue','Sorting only','Searching only','Hashing','A'],
+                    ['Dijkstra solves?', 'Shortest path','Minimum spanning tree','Sorting','Searching','A']
+                ]
+            };
+
+            const quizzes = [];
+            courses.forEach(c => {
+                const arr = sampleQs[c.name] || [];
+                arr.forEach((qarr, idx) => {
+                    const id = c.id + 1000 + idx;
+                    quizzes.push({
+                        id: id,
+                        title: `${c.name} Quiz ${idx+1}`,
+                        courseId: c.id,
+                        question: qarr[0],
+                        options: { A: qarr[1], B: qarr[2], C: qarr[3], D: qarr[4] },
+                        correctAnswer: qarr[5] || 'A',
+                        createdBy: c.createdBy,
+                        createdAt: new Date().toLocaleDateString()
+                    });
+                });
+            });
+
+            // Enroll all students into all courses for demo convenience
+            const enrolledCourses = courses.map(c => c.id);
+
+            // Create course enrollment records for teacher dashboard
+            const courseEnrollments = [];
+            students.forEach(s => {
+                courses.forEach(c => {
+                    courseEnrollments.push({
+                        courseId: c.id,
+                        studentEmail: s.email,
+                        enrollmentDate: new Date().toLocaleString()
+                    });
+                });
+            });
+
+            // Simulate student answers randomly and submissions
+            const studentAnswers = [];
+            const assignmentSubmissions = [];
+            students.forEach(s => {
+                quizzes.forEach(q => {
+                    if (Math.random() < 0.6) {
+                        const options = ['A','B','C','D'];
+                        const chosen = options[Math.floor(Math.random()*4)];
+                        const correct = chosen === q.correctAnswer;
+                        studentAnswers.push({
+                            quizId: q.id,
+                            studentEmail: s.email,
+                            answer: chosen,
+                            correct: correct,
+                            score: correct ? 1 : 0,
+                            submitDate: new Date().toLocaleDateString(),
+                            submitTime: new Date().toLocaleTimeString()
+                        });
+                    }
+                });
+
+                assignments.forEach(a => {
+                    if (Math.random() < 0.7) {
+                        const onTime = Math.random() > 0.2;
+                        const submitDate = new Date(Date.now() + (onTime ? -1 : 2) * 24*60*60*1000);
+                        assignmentSubmissions.push({
+                            id: Date.now() + Math.floor(Math.random()*100000),
+                            assignmentId: a.id,
+                            courseId: a.courseId,
+                            studentEmail: s.email,
+                            note: 'Demo submission',
+                            fileData: null,
+                            submitDate: submitDate.toISOString(),
+                            submitTime: submitDate.toLocaleTimeString()
+                        });
+                    }
+                });
+            });
+
+            // Compute studentProgress entries
+            const studentProgress = [];
+            students.forEach(s => {
+                courses.forEach(c => {
+                    const courseQuizzes = quizzes.filter(q => q.courseId === c.id);
+                    const courseAssignments = assignments.filter(a => a.courseId === c.id);
+
+                    const relevantAnswers = studentAnswers.filter(a => a.studentEmail === s.email && courseQuizzes.some(q => q.id === a.quizId));
+                    const totalCorrect = relevantAnswers.reduce((sum,a)=> sum + (a.score||0),0);
+                    const quizAvg = courseQuizzes.length ? (totalCorrect / courseQuizzes.length) * 100 : 0;
+
+                    let totalCredit = 0;
+                    courseAssignments.forEach(asg => {
+                        const sub = assignmentSubmissions.find(su => su.assignmentId === asg.id && su.studentEmail === s.email);
+                        if (sub) {
+                            const due = new Date(asg.dueDate);
+                            const submitted = new Date(sub.submitDate);
+                            if (submitted <= due) totalCredit += 1; else totalCredit += 0.5;
+                        }
+                    });
+                    const assignmentPercent = courseAssignments.length ? (totalCredit / courseAssignments.length) * 100 : 0;
+
+                    let quizWeight = courseQuizzes.length?0.5:0;
+                    let assignWeight = courseAssignments.length?0.5:0;
+                    const weightSum = quizWeight + assignWeight;
+                    let progress = 0;
+                    if (weightSum === 0) progress = 0; else progress = ((quizAvg * quizWeight) + (assignmentPercent * assignWeight)) / weightSum;
+
+                    studentProgress.push({ studentEmail: s.email, courseId: c.id, progress: Math.round(progress), quizAvg: Math.round(quizAvg), assignmentPercent: Math.round(assignmentPercent), lastUpdated: new Date().toLocaleString() });
+                });
+            });
+
+            // Persist to localStorage if arrays not present
+            if (!localStorage.getItem('teachers')) localStorage.setItem('teachers', JSON.stringify(teachers));
+            if (!localStorage.getItem('admins')) localStorage.setItem('admins', JSON.stringify(admins));
+            if (!localStorage.getItem('students')) localStorage.setItem('students', JSON.stringify(students));
+            if (!localStorage.getItem('courses')) localStorage.setItem('courses', JSON.stringify(courses));
+            if (!localStorage.getItem('assignments')) localStorage.setItem('assignments', JSON.stringify(assignments));
+            if (!localStorage.getItem('quizzes')) localStorage.setItem('quizzes', JSON.stringify(quizzes));
+            if (!localStorage.getItem('courseEnrollments')) localStorage.setItem('courseEnrollments', JSON.stringify(courseEnrollments));
+            if (!localStorage.getItem('studentAnswers')) localStorage.setItem('studentAnswers', JSON.stringify(studentAnswers));
+            if (!localStorage.getItem('assignmentSubmissions')) localStorage.setItem('assignmentSubmissions', JSON.stringify(assignmentSubmissions));
+            if (!localStorage.getItem('studentProgress')) localStorage.setItem('studentProgress', JSON.stringify(studentProgress));
+            if (!localStorage.getItem('enrolledCourses')) localStorage.setItem('enrolledCourses', JSON.stringify(enrolledCourses));
+
+            localStorage.setItem('demoSeeded', 'true');
+            console.log('Demo data seeded: teachers, students, courses, quizzes, assignments, progress.');
+        })();
+
+        // Reset demo data function for the Reset Demo Data button
+        function resetDemoData() {
+            const demoKeys = [
+                'teachers', 'admins', 'students', 'courses', 'assignments', 'quizzes', 
+                'studentAnswers', 'assignmentSubmissions', 'studentProgress', 
+                'enrolledCourses', 'courseEnrollments', 'demoSeeded'
+            ];
+            demoKeys.forEach(key => localStorage.removeItem(key));
+            alert('Demo data cleared. Reloading page...');
+            location.reload();
+        }
+    </script>
+</body>
+</html>

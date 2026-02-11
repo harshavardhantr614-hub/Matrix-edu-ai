@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EduAI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-container {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 2rem;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .login-header h1 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: #666;
+        }
+
+        .login-types {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .login-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        }
+
+        .login-card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-card h2 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .login-form {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 2rem;
+            display: none;
+        }
+
+        .login-form.active {
+            display: block;
+        }
+
+        .login-form h3 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .remember-forgot a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .remember-forgot a:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+
+        .signup-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .login-types {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .login-container {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-types {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🎓 EduAI</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Login Container -->
+    <div class="login-container">
+        <div class="login-header">
+            <h1>Welcome to EduAI</h1>
+            <p>Select your login type to continue</p>
+        </div>
+
+        <!-- Login Type Selection -->
+        <div class="login-types">
+            <div class="login-card active" onclick="switchLoginType('student')">
+                <div class="login-card-icon">👨‍🎓</div>
+                <h2>Student</h2>
+                <p>Access your learning dashboard and courses</p>
+            </div>
+            <div class="login-card" onclick="switchLoginType('teacher')">
+                <div class="login-card-icon">👨‍🏫</div>
+                <h2>Teacher</h2>
+                <p>Manage your classes and students</p>
+            </div>
+            <div class="login-card" onclick="switchLoginType('admin')">
+                <div class="login-card-icon">👤</div>
+                <h2>Admin</h2>
+                <p>View platform growth and analytics</p>
+            </div>
+        </div>
+
+        <!-- Student Login Form -->
+        <form class="login-form active" id="student-form" onsubmit="handleStudentLogin(event)">
+            <h3>Student Login</h3>
+            <div class="form-group">
+                <label for="student-email">Email Address</label>
+                <input type="email" id="student-email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="student-password">Password</label>
+                <input type="password" id="student-password" placeholder="Enter your password" required>
+            </div>
+            <div class="remember-forgot">
+                <label>
+                    <input type="checkbox"> Remember me
+                </label>
+                <a href="#">Forgot Password?</a>
+            </div>
+            <button type="submit" class="login-btn">Login as Student</button>
+            <div class="signup-link">
+                Don't have an account? <a href="signup.html">Sign Up</a>
+            </div>
+        </form>
+
+        <!-- Teacher Login Form -->
+        <form class="login-form" id="teacher-form" onsubmit="handleTeacherLogin(event)">
+            <h3>Teacher Login</h3>
+            <div class="form-group">
+                <label for="teacher-email">Email Address</label>
+                <input type="email" id="teacher-email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="teacher-password">Password</label>
+                <input type="password" id="teacher-password" placeholder="Enter your password" required>
+            </div>
+            <div class="remember-forgot">
+                <label>
+                    <input type="checkbox"> Remember me
+                </label>
+                <a href="#">Forgot Password?</a>
+            </div>
+            <button type="submit" class="login-btn">Login as Teacher</button>
+            <div class="signup-link">
+                Don't have an account? <a href="signup.html">Sign Up</a>
+            </div>
+        </form>
+
+        <!-- Admin Login Form -->
+        <form class="login-form" id="admin-form" onsubmit="handleAdminLogin(event)">
+            <h3>Admin Login</h3>
+            <div class="form-group">
+                <label for="admin-email">Email Address</label>
+                <input type="email" id="admin-email" placeholder="Enter admin email" required>
+            </div>
+            <div class="form-group">
+                <label for="admin-password">Password</label>
+                <input type="password" id="admin-password" placeholder="Enter admin password" required>
+            </div>
+            <div class="remember-forgot">
+                <label>
+                    <input type="checkbox"> Remember me
+                </label>
+                <a href="#">Forgot Password?</a>
+            </div>
+            <button type="submit" class="login-btn">Login as Admin</button>
+            <div class="signup-link">
+                Admin access only. Contact support for assistance.
+            </div>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About EduAI</h4>
+                <p>
+                    EduAI is an AI-powered education platform dedicated to making quality learning accessible to everyone worldwide.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="#">Courses</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">API</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 EduAI. All rights reserved. | Empowering Education Through AI</p>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot -->
+    <button class="chatbot-button" onclick="toggleChatbot()" title="Chat with AI">💬</button>
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <h3>EduAI Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message message-ai">
+                <div class="message-icon">🤖</div>
+                <div>
+                    <div class="message-text">Welcome to EduAI! Need help logging in or getting started?</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="chatbot-send" onclick="sendChatMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        // AI Chatbot Functions
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot-container');
+            chatbot.classList.toggle('active');
+            if (chatbot.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message message-${sender}`;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-icon">🤖</div>
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+
+            if (message.includes('login') || message.includes('signin') || message.includes('student') || message.includes('teacher')) {
+                return 'Select your login type above - Student, Teacher, or Admin. Enter your credentials and click login!';
+            }
+            if (message.includes('signup') || message.includes('register') || message.includes('new') || message.includes('account')) {
+                return 'New here? Click on Sign Up link to create your account. Choose your role (Student or Teacher) and get started!';
+            }
+            if (message.includes('password') || message.includes('forgot') || message.includes('reset')) {
+                return 'Click on "Forgot Password?" below the login form to reset your credentials. Follow the instructions sent to your email!';
+            }
+            if (message.includes('help') || message.includes('trouble')) {
+                return 'Having trouble? Make sure you have the right login type selected. Check our Help page or contact support!';
+            }
+            return 'Need help logging in? 🤔 Ask about your login type, account creation, or password recovery!';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function switchLoginType(type) {
+            // Update card styling
+            document.querySelectorAll('.login-card').forEach(card => card.classList.remove('active'));
+            event.target.closest('.login-card').classList.add('active');
+
+            // Update form display
+            document.getElementById('student-form').classList.remove('active');
+            document.getElementById('teacher-form').classList.remove('active');
+            document.getElementById('admin-form').classList.remove('active');
+
+            if (type === 'student') {
+                document.getElementById('student-form').classList.add('active');
+            } else if (type === 'teacher') {
+                document.getElementById('teacher-form').classList.add('active');
+            } else if (type === 'admin') {
+                document.getElementById('admin-form').classList.add('active');
+            }
+        }
+
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('student-email').value;
+            const password = document.getElementById('student-password').value;
+
+            if (email && password) {
+                // Store user type in localStorage
+                localStorage.setItem('userType', 'student');
+                localStorage.setItem('userEmail', email);
+                // Redirect to student dashboard
+                window.location.href = 'student-dashboard.html';
+            }
+        }
+
+        function handleTeacherLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('teacher-email').value;
+            const password = document.getElementById('teacher-password').value;
+
+            if (email && password) {
+                // Store user type in localStorage
+                localStorage.setItem('userType', 'teacher');
+                localStorage.setItem('userEmail', email);
+                // Redirect to teacher dashboard
+                window.location.href = 'teacher-dashboard.html';
+            }
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('admin-email').value;
+            const password = document.getElementById('admin-password').value;
+
+            if (email && password) {
+                // Store user type in localStorage
+                localStorage.setItem('userType', 'admin');
+                localStorage.setItem('userEmail', email);
+                // Redirect to admin dashboard
+                window.location.href = 'admin-dashboard.html';
+            }
+        }
+
+        function handleLogin() {
+            // Already on login page
+        }
+
+        function handleSignup() {
+            window.location.href = 'signup.html';
+        }
+    </script>
+</body>
+</html>

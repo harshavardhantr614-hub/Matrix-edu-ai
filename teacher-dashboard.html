@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - EduAI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .dashboard-sidebar h3 {
+            padding: 0 1.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: background 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: white;
+        }
+
+        .sidebar-logout {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+        }
+
+        .sidebar-logout button {
+            width: 100%;
+            padding: 0.8rem;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-logout button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard-main {
+            background: #f8f9fa;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-message h2 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-message p {
+            color: #666;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.8rem;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .classes-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .class-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .class-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .class-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        .class-content {
+            padding: 1rem;
+        }
+
+        .class-content h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .class-content p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .class-stats {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-container table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-container th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .table-container td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table-container tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                z-index: 1000;
+            }
+
+            .dashboard-main {
+                margin-top: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <h3>📊 Dashboard</h3>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="showSection('overview', event)" class="active">Overview</a></li>
+                <li><a href="#" onclick="showSection('classes', event)">My Classes</a></li>
+                <li><a href="#" onclick="showSection('students', event)">Students</a></li>
+                <li><a href="#" onclick="showSection('assignments', event)">Assignments</a></li>
+                <li><a href="#" onclick="showSection('quizzes', event)">📋 Quizzes</a></li>
+                <li><a href="#" onclick="showSection('grades', event)">Grades</a></li>
+                <li><a href="#" onclick="showSection('materials', event)">Materials</a></li>
+                <li><a href="#" onclick="showSection('settings', event)">Settings</a></li>
+            </ul>
+            <div class="sidebar-logout">
+                <button onclick="handleLogout()">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Overview Section -->
+            <section class="section active" id="overview">
+                <div class="dashboard-header">
+                    <div class="welcome-message">
+                        <div style="display:flex; align-items:center; gap:0.8rem;">
+                            <img id="teacher-photo" src="" alt="Profile" style="width:56px; height:56px; object-fit:cover; border-radius:50%; border:2px solid #e9eefb; box-shadow:0 2px 6px rgba(0,0,0,0.08);"/>
+                            <h2 style="margin:0;">Welcome, <span id="teacher-name">Teacher</span>! 👋</h2>
+                        </div>
+                        <p>Here's your teaching dashboard</p>
+                    </div>
+                    <div style="text-align: right; color: #666; display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
+                        <p id="current-date"></p>
+                        <button onclick="openEditTeacherProfileModal('teacher')" style="background:transparent; border:1px solid #667eea; color:#667eea; padding:0.4rem 0.6rem; border-radius:6px; cursor:pointer; font-weight:600;">Edit Profile</button>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Active Classes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Pending Assignments</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Graded</div>
+                    </div>
+                </div>
+
+                <!-- Recent Classes -->
+                <div class="classes-section">
+                    <h3>📖 Your Classes</h3>
+                    <p style="color: #999; text-align: center; padding: 2rem;">No classes created yet. <a href="#" onclick="showSection('classes', event)" style="color: #667eea; text-decoration: none;">Create your first class</a></p>
+                </div>
+            </section>
+
+            <!-- Classes Section -->
+            <section class="section" id="classes">
+                <h2>My Classes</h2>
+                <p style="color: #666; margin-top: 1rem;">Manage your classes and course materials.</p>
+                
+                <div style="background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <h3 style="color: #667eea; margin-bottom: 1.5rem;">➕ Create New Course</h3>
+                    <form id="add-course-form" onsubmit="addCourse(event)" style="display: grid; gap: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Course Name</label>
+                            <input type="text" id="course-name" placeholder="e.g., AI Fundamentals" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Course Description</label>
+                            <textarea id="course-description" placeholder="Describe your course" rows="4" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px; font-family: inherit;"></textarea>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Course Image (PNG/JPEG)</label>
+                            <input type="file" id="course-image" accept="image/png,image/jpeg" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px; cursor: pointer;">
+                            <small style="color: #999; display: block; margin-top: 0.5rem;">Accepted formats: PNG, JPEG (Max size: 5MB)</small>
+                        </div>
+                        <div id="image-preview" style="display: none; margin-top: 1rem;">
+                            <p style="margin-bottom: 0.5rem; font-weight: 500;">Image Preview:</p>
+                            <img id="preview-img" style="max-width: 200px; max-height: 150px; border-radius: 5px;">
+                        </div>
+                        <button type="submit" style="padding: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Create Course</button>
+                    </form>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">📚 Your Courses</h3>
+                    <div id="teacher-courses-list" style="display: grid; gap: 1rem;">
+                        <p style="color: #999;">No courses created yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile integrated into Settings -->
+
+            <!-- Students Section -->
+            <section class="section" id="students">
+                <h2>Students</h2>
+                <p style="color: #666; margin-top: 1rem;">View and manage enrolled students in your courses.</p>
+                
+                <div style="background: white; padding: 1.5rem; border-radius: 10px; margin-top: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <h3 style="color: #667eea; margin-bottom: 1.5rem;">📚 Enrolled Students</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Contact</th>
+                                    <th>Class</th>
+                                    <th>Section</th>
+                                    <th>Enrolled Courses</th>
+                                </tr>
+                            </thead>
+                            <tbody id="enrolled-students-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 2rem; color: #999;">No students enrolled yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Assignments Section -->
+            <section class="section" id="assignments">
+                <h2>Assignments</h2>
+                <p style="color: #666; margin-top: 1rem;">Create and manage assignments for your courses.</p>
+                
+                <div style="background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <h3 style="color: #667eea; margin-bottom: 1.5rem;">➕ Create New Assignment</h3>
+                    <form id="add-assignment-form" onsubmit="addAssignment(event)" style="display: grid; gap: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Assignment Title</label>
+                            <input type="text" id="assignment-title" placeholder="e.g., Chapter 1 Quiz" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Select Course</label>
+                            <select id="assignment-course" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px; font-family: inherit;">
+                                <option value="">-- Select a course --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Description</label>
+                            <textarea id="assignment-description" placeholder="Describe the assignment and requirements" rows="4" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px; font-family: inherit;"></textarea>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Due Date</label>
+                                <input type="date" id="assignment-duedate" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Total Points</label>
+                                <input type="number" id="assignment-points" placeholder="e.g., 100" min="0" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                            </div>
+                        </div>
+                        <button type="submit" style="padding: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Create Assignment</button>
+                    </form>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">📝 Your Assignments</h3>
+                    <div id="teacher-assignments-list" style="display: grid; gap: 1rem;">
+                        <p style="color: #999;">No assignments created yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quizzes Section -->
+            <section class="section" id="quizzes">
+                <h2>📋 Quizzes</h2>
+                <p style="color: #666; margin-top: 1rem;">Create quizzes for your students.</p>
+
+                <div style="background: white; padding: 2rem; border-radius: 10px; margin-bottom: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <h3 style="color: #667eea; margin-bottom: 1.5rem;">➕ Create New Quiz</h3>
+                    <form onsubmit="addQuiz(event)" style="display: grid; gap: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Quiz Title</label>
+                            <input type="text" id="quiz-title" placeholder="e.g., Chapter 1 Quiz" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Select Course</label>
+                            <select id="quiz-course" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                                <option value="">Choose a course...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Question</label>
+                            <textarea id="quiz-question" placeholder="Ask your question here" rows="3" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px; font-family: inherit;"></textarea>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Option A</label>
+                                <input type="text" id="quiz-optionA" placeholder="Answer option A" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Option B</label>
+                                <input type="text" id="quiz-optionB" placeholder="Answer option B" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Option C</label>
+                                <input type="text" id="quiz-optionC" placeholder="Answer option C" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Option D</label>
+                                <input type="text" id="quiz-optionD" placeholder="Answer option D" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                            </div>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Correct Answer</label>
+                            <select id="quiz-correct" required style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 5px;">
+                                <option value="">Select correct answer...</option>
+                                <option value="A">Option A</option>
+                                <option value="B">Option B</option>
+                                <option value="C">Option C</option>
+                                <option value="D">Option D</option>
+                            </select>
+                        </div>
+                        <button type="submit" style="padding: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Create Quiz</button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">📚 Your Quizzes</h3>
+                    <div id="teacher-quizzes-list" style="display: grid; gap: 1rem;">
+                        <p style="color: #999;">No quizzes created yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grades Section -->
+            <section class="section" id="grades">
+                <h2>Grades</h2>
+                <p style="color: #666; margin-top: 1rem;">View and update student grades.</p>
+            </section>
+
+            <!-- Materials Section -->
+            <section class="section" id="materials">
+                <h2>📚 Course Materials</h2>
+                <p style="color: #666; margin-top: 1rem;">Upload PDFs and ebooks to your courses.</p>
+
+                <div class="materials-form">
+                    <h3>📤 Upload Course Material</h3>
+                    <form onsubmit="addCourseMaterial(event)">
+                        <div class="form-group">
+                            <label for="material-course">Select Course</label>
+                            <select id="material-course" required>
+                                <option value="">Choose a course...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="material-title">Material Title</label>
+                            <input type="text" id="material-title" placeholder="e.g., Chapter 1 PDF, eBook Introduction" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="material-file">Upload File (PDF, ePub, etc.)</label>
+                            <input type="file" id="material-file" accept=".pdf,.epub,.doc,.docx,.txt,.jpg,.png" required>
+                            <p style="color: #999; font-size: 0.9rem; margin-top: 0.5rem;">Accepted formats: PDF, ePub, DOC, DOCX, TXT, JPG, PNG (Max 10MB)</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="material-description">Description (Optional)</label>
+                            <textarea id="material-description" placeholder="Describe this material..." rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="materials-button">Upload Material</button>
+                    </form>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h3>📁 Course Materials by Course</h3>
+                    <div id="course-materials-container" class="materials-container">
+                        <p style="color: #999;">No materials uploaded yet. Upload materials to your courses above.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section with Profile Management -->
+            <section class="section" id="settings">
+                <h2>Settings & Profile</h2>
+                <p style="color: #666; margin-top: 1rem; margin-bottom: 2rem;">Manage your profile information and account settings.</p>
+
+                <!-- Profile Photo and Basic Info -->
+                <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">👤 Profile Photo</h3>
+                    <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                        <img id="profile-photo-large" src="" alt="Profile Large" style="width:120px; height:120px; object-fit:cover; border-radius:12px; border:2px solid #e0e0e0;" />
+                        <div style="flex: 1;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Upload New Photo (PNG/JPEG, max 5MB)</label>
+                            <input type="file" id="settings-photo-file" accept="image/png,image/jpeg" style="display: block; margin-bottom: 1rem;" />
+                            <button onclick="updateSettingsPhoto()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.5rem 1rem; border: none; border-radius: 6px; margin-right: 0.5rem; cursor: pointer;">Update Photo</button>
+                            <button onclick="removeSettingsPhoto()" style="background: white; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">Remove Photo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">📝 Personal Information</h3>
+                    <div style="display: grid; gap: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Full Name</label>
+                            <input type="text" id="settings-name" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" />
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Email Address</label>
+                            <input type="email" id="settings-email" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" />
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Contact Number</label>
+                            <input type="tel" id="settings-contact" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" placeholder="+1 (555) 123-4567" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Actions -->
+                <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">⚙️ Account Actions</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button onclick="saveSettingsChanges()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.6rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Save Changes</button>
+                        <button onclick="requestAccountDeletion()" style="background: white; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600;">Request Account Deletion</button>
+                    </div>
+                    <p style="color: #999; font-size: 0.9rem; margin-top: 0.5rem;">⚠️ Deletion requests are reviewed and processed by administrators.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- AI Chatbot -->
+    <button class="ask-ai-button pulse" id="ask-ai-button" onclick="askAIAttention()">Ask AI</button>
+    <button class="chatbot-button" onclick="toggleChatbot()" title="Chat with AI">💬</button>
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <h3>EduAI Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message message-ai">
+                <div class="message-icon">🤖</div>
+                <div>
+                    <div class="message-text">Hi! I'm your AI teaching assistant. How can I help you today?</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="chatbot-send" onclick="sendChatMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        // Get user data from localStorage
+        window.addEventListener('DOMContentLoaded', function() {
+            const userName = localStorage.getItem('userName') || 'Teacher';
+            document.getElementById('teacher-name').textContent = userName;
+
+            // Display current date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('en-US', options);
+            document.getElementById('current-date').textContent = today;
+
+            // Check if user is logged in as teacher
+            const userType = localStorage.getItem('userType');
+            if (userType !== 'teacher') {
+                window.location.href = 'login.html';
+            }
+
+            // Load teacher's courses
+            loadTeacherCourses();
+            loadTeacherAssignments();
+            populateAssignmentCourses();
+            populateQuizCourses();
+            loadTeacherQuizzes();
+            populateMaterialCourses();
+            loadCourseMaterials();
+            // Prepare grades view
+            loadGrades();
+            // Load overview statistics
+            loadOverviewStats();
+        });
+
+        function convertProgressToGrade(pct) {
+            if (pct === null || pct === undefined || isNaN(pct)) return 'N/A';
+            const v = Number(pct);
+            if (v >= 90) return 'A';
+            if (v >= 80) return 'B';
+            if (v >= 70) return 'C';
+            if (v >= 60) return 'D';
+            return 'F';
+        }
+
+        function loadGrades() {
+            const gradesSection = document.getElementById('grades');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const studentProgress = JSON.parse(localStorage.getItem('studentProgress')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+
+            // Filter courses for this teacher
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+
+            let html = '';
+            if (teacherCourses.length === 0) {
+                gradesSection.innerHTML = '<h2>Grades</h2><p style="color:#666; margin-top:1rem;">No courses yet. Create a course to see student grades.</p>';
+                return;
+            }
+
+            teacherCourses.forEach(course => {
+                html += `<div style="background:white; padding:1rem; border-radius:8px; margin-bottom:1rem; box-shadow:0 2px 6px rgba(0,0,0,0.05);">
+                    <h3 style="margin:0 0 0.5rem 0; color:#667eea;">${course.name}</h3>
+                    <p style="margin:0 0 0.8rem 0; color:#666;">${course.description}</p>
+                    <div style="overflow:auto;">
+                        <table style="width:100%; border-collapse:collapse;">
+                            <thead>
+                                <tr style="text-align:left; border-bottom:1px solid #eee;"><th style="padding:0.6rem;">Student</th><th style="padding:0.6rem;">Email</th><th style="padding:0.6rem;">Progress</th><th style="padding:0.6rem;">Grade</th><th style="padding:0.6rem;">Last Updated</th></tr>
+                            </thead>
+                            <tbody>`;
+
+                // show all students and their progress for this course (if available)
+                students.forEach(s => {
+                    const prog = studentProgress.find(p => p.studentEmail === s.email && parseInt(p.courseId) === parseInt(course.id));
+                    const pct = prog ? prog.progress : null;
+                    const grade = pct === null ? 'N/A' : convertProgressToGrade(pct);
+                    const last = prog ? prog.lastUpdated : '—';
+                    html += `<tr><td style="padding:0.6rem;">${s.name || 'Student'}</td><td style="padding:0.6rem;">${s.email}</td><td style="padding:0.6rem;">${pct === null ? '—' : pct + '%'}</td><td style="padding:0.6rem; font-weight:700;">${grade}</td><td style="padding:0.6rem;">${last}</td></tr>`;
+                });
+
+                html += `</tbody></table></div></div>`;
+            });
+
+            gradesSection.innerHTML = `<h2>Grades</h2><p style="color: #666; margin-top: 1rem;">View and update student grades.</p><div style="margin-top:1rem;">${html}</div>`;
+        }
+
+        function loadOverviewStats() {
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const courseEnrollments = JSON.parse(localStorage.getItem('courseEnrollments')) || [];
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const assignmentSubmissions = JSON.parse(localStorage.getItem('assignmentSubmissions')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+
+            // Get teacher's courses
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+            const teacherCourseIds = teacherCourses.map(c => parseInt(c.id));
+
+            // Count total students enrolled in teacher's courses
+            const enrolledStudentsSet = new Set();
+            courseEnrollments.forEach(e => {
+                if (teacherCourseIds.includes(parseInt(e.courseId))) {
+                    enrolledStudentsSet.add(e.studentEmail);
+                }
+            });
+            const totalStudents = enrolledStudentsSet.size;
+
+            // Count active classes (teacher's courses)
+            const activeClasses = teacherCourses.length;
+
+            // Count pending and graded assignments
+            const teacherAssignments = assignments.filter(a => teacherCourseIds.includes(parseInt(a.courseId)));
+            let pendingCount = 0;
+            let gradedCount = 0;
+
+            teacherAssignments.forEach(assignment => {
+                enrolledStudentsSet.forEach(studentEmail => {
+                    const submission = assignmentSubmissions.find(s => 
+                        parseInt(s.assignmentId) === parseInt(assignment.id) && 
+                        s.studentEmail === studentEmail
+                    );
+                    if (submission) {
+                        if (submission.graded) {
+                            gradedCount++;
+                        } else {
+                            pendingCount++;
+                        }
+                    }
+                });
+            });
+
+            // Update stat cards
+            const statNumbers = document.querySelectorAll('.stat-number');
+            if (statNumbers.length >= 4) {
+                statNumbers[0].textContent = totalStudents;
+                statNumbers[1].textContent = activeClasses;
+                statNumbers[2].textContent = pendingCount;
+                statNumbers[3].textContent = gradedCount;
+            }
+
+            // Update Your Classes section
+            const classesSection = document.querySelector('.classes-section');
+            if (classesSection && teacherCourses.length > 0) {
+                let classesHtml = '<h3>📖 Your Classes</h3><div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:1rem; margin-top:1rem;">';
+                teacherCourses.forEach(course => {
+                    const enrolledCount = courseEnrollments.filter(e => parseInt(e.courseId) === parseInt(course.id)).length;
+                    classesHtml += `<div style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white; padding:1.2rem; border-radius:8px; cursor:pointer;" onclick="showSection('classes', event)">
+                        <h4 style="margin:0 0 0.3rem 0;">${course.name}</h4>
+                        <p style="margin:0 0 0.5rem 0; opacity:0.9; font-size:0.9rem;">${course.description}</p>
+                        <div style="font-size:0.85rem; opacity:0.8;">👥 ${enrolledCount} students</div>
+                    </div>`;
+                });
+                classesHtml += '</div>';
+                classesSection.innerHTML = classesHtml;
+            }
+        }
+
+        // Load teacher profile info and photo
+        (function loadTeacherProfile() {
+            const userPhoto = localStorage.getItem('userPhoto');
+            if (userPhoto) {
+                const el = document.getElementById('teacher-photo'); if (el) el.src = userPhoto;
+                const el2 = document.getElementById('profile-photo-large'); if (el2) el2.src = userPhoto;
+            } else {
+                const el = document.getElementById('teacher-photo'); if (el) el.src = 'https://via.placeholder.com/96?text=You';
+                const el2 = document.getElementById('profile-photo-large'); if (el2) el2.src = 'https://via.placeholder.com/240?text=You';
+            }
+            const userName = localStorage.getItem('userName') || '';
+            const userEmail = localStorage.getItem('userEmail') || '';
+            const nameEl = document.getElementById('profile-name'); if (nameEl) nameEl.textContent = userName;
+            const emailEl = document.getElementById('profile-email'); if (emailEl) emailEl.textContent = userEmail;
+        })();
+
+        function openEditTeacherProfileModal(role) {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.id = 'edit-teacher-overlay';
+            modalOverlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:3000;';
+            const modal = document.createElement('div');
+            modal.style.cssText = 'background:white; padding:1.2rem; border-radius:10px; width:90%; max-width:520px;';
+
+            const currentName = localStorage.getItem('userName') || '';
+            const currentEmail = localStorage.getItem('userEmail') || '';
+
+            modal.innerHTML = `
+                <h3 style="color:#667eea;">Edit Profile</h3>
+                <div style="margin-top:0.8rem;"><label style="display:block; margin-bottom:0.4rem;">Full Name</label><input id="edit-fullname" style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;" value="${currentName}" /></div>
+                <div style="margin-top:0.8rem;"><label style="display:block; margin-bottom:0.4rem;">Email</label><input id="edit-email" style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;" value="${currentEmail}" disabled /></div>
+                <div style="margin-top:0.8rem;"><label style="display:block; margin-bottom:0.4rem;">Profile Photo (PNG/JPEG, max 5MB)</label><input type="file" id="edit-photo-file" accept="image/png,image/jpeg" /></div>
+                <div style="text-align:right; margin-top:1rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+                    <button onclick="removeTeacherPhoto()" style="background:#fff; border:1px solid #ff6b6b; color:#ff6b6b; padding:0.45rem 0.6rem; border-radius:6px;">Remove Photo</button>
+                    <button onclick="closeEditTeacherProfileModal()" style="margin-right:0.6rem;">Cancel</button>
+                    <button onclick="saveTeacherProfileEdit()" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:0.5rem 0.8rem; border:none; border-radius:6px;">Save</button>
+                </div>
+            `;
+            modalOverlay.appendChild(modal);
+            document.body.appendChild(modalOverlay);
+        }
+
+        function closeEditTeacherProfileModal() { const m = document.getElementById('edit-teacher-overlay'); if (m) m.remove(); }
+
+        function saveTeacherProfileEdit() {
+            const name = document.getElementById('edit-fullname').value || '';
+            const email = localStorage.getItem('userEmail');
+            const fileInput = document.getElementById('edit-photo-file');
+            const file = fileInput && fileInput.files && fileInput.files[0];
+
+            function persist(photoData) {
+                localStorage.setItem('userName', name);
+                if (photoData) localStorage.setItem('userPhoto', photoData);
+
+                const teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+                const idx = teachers.findIndex(t => t.email === email);
+                if (idx !== -1) {
+                    teachers[idx].name = name;
+                    if (photoData) teachers[idx].photo = photoData;
+                    localStorage.setItem('teachers', JSON.stringify(teachers));
+                }
+
+                const nameEl = document.getElementById('teacher-name'); if (nameEl) nameEl.textContent = name;
+                const profileNameEl = document.getElementById('profile-name'); if (profileNameEl) profileNameEl.textContent = name;
+                const photoEl = document.getElementById('teacher-photo'); if (photoEl && (photoData || localStorage.getItem('userPhoto'))) photoEl.src = photoData || localStorage.getItem('userPhoto');
+                const photoLarge = document.getElementById('profile-photo-large'); if (photoLarge && (photoData || localStorage.getItem('userPhoto'))) photoLarge.src = photoData || localStorage.getItem('userPhoto');
+
+                closeEditTeacherProfileModal();
+            }
+
+            if (file) {
+                if (!file.type.startsWith('image/')) { alert('Only image files are allowed'); return; }
+                if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5MB'); return; }
+                const reader = new FileReader();
+                reader.onload = function(e) { persist(e.target.result); };
+                reader.readAsDataURL(file);
+            } else {
+                persist(null);
+            }
+        }
+
+        function removeTeacherPhoto() {
+            const email = localStorage.getItem('userEmail');
+            localStorage.removeItem('userPhoto');
+            const teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+            const idx = teachers.findIndex(t => t.email === email);
+            if (idx !== -1) { delete teachers[idx].photo; localStorage.setItem('teachers', JSON.stringify(teachers)); }
+            const photoEl = document.getElementById('teacher-photo'); if (photoEl) photoEl.src = 'https://via.placeholder.com/96?text=You';
+            const photoLarge = document.getElementById('profile-photo-large'); if (photoLarge) photoLarge.src = 'https://via.placeholder.com/240?text=You';
+            closeEditTeacherProfileModal();
+        }
+
+        function addCourse(event) {
+            event.preventDefault();
+            
+            const courseName = document.getElementById('course-name').value;
+            const courseDescription = document.getElementById('course-description').value;
+            const courseImageInput = document.getElementById('course-image');
+
+            if (!courseName || !courseDescription || !courseImageInput.files[0]) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Validate file size (max 5MB)
+            if (courseImageInput.files[0].size > 5 * 1024 * 1024) {
+                alert('Image size must be less than 5MB');
+                return;
+            }
+
+            // Convert image to base64
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Get existing courses
+                const courses = JSON.parse(localStorage.getItem('courses')) || [];
+                
+                // Create new course with base64 image
+                const newCourse = {
+                    id: Date.now(),
+                    name: courseName,
+                    description: courseDescription,
+                    icon: e.target.result, // Base64 encoded image
+                    createdBy: localStorage.getItem('userEmail'),
+                    createdAt: new Date().toLocaleDateString()
+                };
+
+                // Add to courses array
+                courses.push(newCourse);
+                localStorage.setItem('courses', JSON.stringify(courses));
+
+                alert('Course created successfully!');
+                document.getElementById('add-course-form').reset();
+                document.getElementById('image-preview').style.display = 'none';
+                
+                // Refresh all related dropdowns and displays
+                loadTeacherCourses();
+                populateAssignmentCourses();
+                populateQuizCourses();
+                populateMaterialCourses();
+            };
+            reader.readAsDataURL(courseImageInput.files[0]);
+        }
+
+        // Preview image on file selection
+        document.addEventListener('DOMContentLoaded', function() {
+            const courseImageInput = document.getElementById('course-image');
+            if (courseImageInput) {
+                courseImageInput.addEventListener('change', function(e) {
+                    if (e.target.files && e.target.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            document.getElementById('preview-img').src = e.target.result;
+                            document.getElementById('image-preview').style.display = 'block';
+                        };
+                        reader.readAsDataURL(e.target.files[0]);
+                    }
+                });
+            }
+        });
+
+        function loadTeacherCourses() {
+            const coursesList = document.getElementById('teacher-courses-list');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+
+            // Filter courses created by this teacher
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+
+            if (teacherCourses.length === 0) {
+                coursesList.innerHTML = '<p style="color: #999;">No courses created yet.</p>';
+                return;
+            }
+
+            coursesList.innerHTML = '';
+            teacherCourses.forEach(course => {
+                const courseItem = document.createElement('div');
+                courseItem.style.cssText = 'background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; gap: 1.5rem; align-items: center;';
+                courseItem.innerHTML = `
+                    <img src="${course.icon}" style="width: 80px; height: 80px; border-radius: 10px; object-fit: cover; flex-shrink: 0;">
+                    <div style="flex: 1;">
+                        <h4 style="color: #667eea; margin-bottom: 0.5rem;">${course.name}</h4>
+                        <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">${course.description}</p>
+                        <p style="color: #999; font-size: 0.8rem;">Created: ${course.createdAt}</p>
+                    </div>
+                    <button onclick="deleteCourse(${course.id})" style="padding: 0.6rem 1rem; background: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; flex-shrink: 0;">Delete</button>
+                `;
+                coursesList.appendChild(courseItem);
+            });
+        }
+
+        function deleteCourse(courseId) {
+            if (confirm('Are you sure you want to delete this course?')) {
+                const courses = JSON.parse(localStorage.getItem('courses')) || [];
+                const updatedCourses = courses.filter(c => c.id !== courseId);
+                localStorage.setItem('courses', JSON.stringify(updatedCourses));
+                
+                // Refresh all related dropdowns and displays
+                loadTeacherCourses();
+                populateAssignmentCourses();
+                populateQuizCourses();
+                populateMaterialCourses();
+            }
+        }
+
+        function populateAssignmentCourses() {
+            const courseSelect = document.getElementById('assignment-course');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+
+            courseSelect.innerHTML = '<option value="">-- Select a course --</option>';
+            teacherCourses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course.id;
+                option.textContent = course.name;
+                courseSelect.appendChild(option);
+            });
+        }
+
+        function addAssignment(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('assignment-title').value;
+            const courseId = document.getElementById('assignment-course').value;
+            const description = document.getElementById('assignment-description').value;
+            const dueDate = document.getElementById('assignment-duedate').value;
+            const points = document.getElementById('assignment-points').value;
+
+            if (!title || !courseId || !description || !dueDate || !points) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Get existing assignments
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+
+            // Create new assignment
+            const newAssignment = {
+                id: Date.now(),
+                title: title,
+                courseId: parseInt(courseId),
+                description: description,
+                dueDate: dueDate,
+                points: points,
+                createdBy: localStorage.getItem('userEmail'),
+                createdAt: new Date().toLocaleDateString()
+            };
+
+            assignments.push(newAssignment);
+            localStorage.setItem('assignments', JSON.stringify(assignments));
+
+            alert('Assignment created successfully!');
+            document.getElementById('add-assignment-form').reset();
+            loadTeacherAssignments();
+        }
+
+        function loadTeacherAssignments() {
+            const assignmentsList = document.getElementById('teacher-assignments-list');
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+
+            // Filter assignments created by this teacher
+            const teacherAssignments = assignments.filter(a => a.createdBy === teacherEmail);
+
+            if (teacherAssignments.length === 0) {
+                assignmentsList.innerHTML = '<p style="color: #999;">No assignments created yet.</p>';
+                return;
+            }
+
+            assignmentsList.innerHTML = '';
+            teacherAssignments.forEach(assignment => {
+                const course = courses.find(c => c.id === assignment.courseId);
+                const courseName = course ? course.name : 'Unknown Course';
+
+                const assignmentItem = document.createElement('div');
+                assignmentItem.style.cssText = 'background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);';
+                assignmentItem.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div>
+                            <h4 style="color: #667eea; margin-bottom: 0.3rem;">${assignment.title}</h4>
+                            <p style="color: #999; font-size: 0.9rem; margin-bottom: 0.5rem;">📚 Course: ${courseName}</p>
+                            <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">${assignment.description}</p>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; font-size: 0.9rem;">
+                                <div>📅 Due: ${assignment.dueDate}</div>
+                                <div>⭐ Points: ${assignment.points}</div>
+                                <div>📝 Created: ${assignment.createdAt}</div>
+                            </div>
+                        </div>
+                        <button onclick="deleteAssignment(${assignment.id})" style="padding: 0.6rem 1rem; background: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; white-space: nowrap;">Delete</button>
+                    </div>
+                `;
+                assignmentsList.appendChild(assignmentItem);
+            });
+        }
+
+        function deleteAssignment(assignmentId) {
+            if (confirm('Are you sure you want to delete this assignment?')) {
+                const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+                const updatedAssignments = assignments.filter(a => a.id !== assignmentId);
+                localStorage.setItem('assignments', JSON.stringify(updatedAssignments));
+                loadTeacherAssignments();
+            }
+        }
+
+        function showSection(sectionId, event) {
+            event.preventDefault();
+
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all menu items
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Add active class to clicked menu item
+            event.target.classList.add('active');
+
+            // Refresh data based on which section is being viewed
+            switch(sectionId) {
+                case 'classes':
+                    loadTeacherCourses();
+                    break;
+                case 'assignments':
+                    populateAssignmentCourses();
+                    loadTeacherAssignments();
+                    break;
+                case 'quizzes':
+                    populateQuizCourses();
+                    loadTeacherQuizzes();
+                    break;
+                case 'materials':
+                    populateMaterialCourses();
+                    loadCourseMaterials();
+                    break;
+                case 'grades':
+                    loadGrades();
+                    break;
+                case 'students':
+                    loadEnrolledStudents();
+                    break;
+                case 'overview':
+                case 'analytics':
+                    break;
+                case 'settings':
+                    loadSettingsData('teacher');
+                    break;
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('userType');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Quiz Functions
+        function populateQuizCourses() {
+            const quizCourseSelect = document.getElementById('quiz-course');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+            
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+            
+            quizCourseSelect.innerHTML = '<option value="">Choose a course...</option>';
+            teacherCourses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course.id;
+                option.textContent = course.name;
+                quizCourseSelect.appendChild(option);
+            });
+        }
+
+        function addQuiz(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('quiz-title').value;
+            const courseId = document.getElementById('quiz-course').value;
+            const question = document.getElementById('quiz-question').value;
+            const optionA = document.getElementById('quiz-optionA').value;
+            const optionB = document.getElementById('quiz-optionB').value;
+            const optionC = document.getElementById('quiz-optionC').value;
+            const optionD = document.getElementById('quiz-optionD').value;
+            const correctAnswer = document.getElementById('quiz-correct').value;
+
+            if (!title || !courseId || !question || !optionA || !optionB || !optionC || !optionD || !correctAnswer) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+
+            const newQuiz = {
+                id: Date.now(),
+                title: title,
+                courseId: parseInt(courseId),
+                question: question,
+                options: {
+                    A: optionA,
+                    B: optionB,
+                    C: optionC,
+                    D: optionD
+                },
+                correctAnswer: correctAnswer,
+                createdBy: localStorage.getItem('userEmail'),
+                createdAt: new Date().toLocaleDateString()
+            };
+
+            quizzes.push(newQuiz);
+            localStorage.setItem('quizzes', JSON.stringify(quizzes));
+
+            alert('Quiz created successfully!');
+            document.querySelector('#quizzes form').reset();
+            loadTeacherQuizzes();
+        }
+
+        function loadTeacherQuizzes() {
+            const quizzesList = document.getElementById('teacher-quizzes-list');
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+
+            const teacherQuizzes = quizzes.filter(q => q.createdBy === teacherEmail);
+
+            if (teacherQuizzes.length === 0) {
+                quizzesList.innerHTML = '<p style="color: #999;">No quizzes created yet.</p>';
+                return;
+            }
+
+            quizzesList.innerHTML = '';
+            teacherQuizzes.forEach(quiz => {
+                const course = courses.find(c => c.id === quiz.courseId);
+                const courseName = course ? course.name : 'Unknown Course';
+
+                const quizItem = document.createElement('div');
+                quizItem.style.cssText = 'background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid #667eea;';
+                quizItem.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h4 style="color: #667eea; margin-bottom: 0.3rem;">❓ ${quiz.title}</h4>
+                            <p style="color: #999; font-size: 0.9rem; margin-bottom: 0.5rem;">📚 Course: ${courseName}</p>
+                            <p style="color: #666; margin-bottom: 0.5rem;"><strong>Question:</strong> ${quiz.question}</p>
+                            <div style="background: #f0f0f0; padding: 1rem; border-radius: 5px; margin: 0.5rem 0;">
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>A)</strong> ${quiz.options.A}</p>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>B)</strong> ${quiz.options.B}</p>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>C)</strong> ${quiz.options.C}</p>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>D)</strong> ${quiz.options.D}</p>
+                                <p style="color: #4caf50; font-weight: bold; margin-top: 0.5rem;">✓ Correct Answer: ${quiz.correctAnswer}</p>
+                            </div>
+                            <p style="color: #999; font-size: 0.85rem; margin-top: 0.5rem;">📅 Created: ${quiz.createdAt}</p>
+                        </div>
+                        <button onclick="deleteQuiz(${quiz.id})" style="padding: 0.6rem 1rem; background: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; white-space: nowrap; margin-left: 1rem;">Delete</button>
+                    </div>
+                `;
+                quizzesList.appendChild(quizItem);
+            });
+        }
+
+        function deleteQuiz(quizId) {
+            if (confirm('Are you sure you want to delete this quiz?')) {
+                const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+                const updatedQuizzes = quizzes.filter(q => q.id !== quizId);
+                localStorage.setItem('quizzes', JSON.stringify(updatedQuizzes));
+                loadTeacherQuizzes();
+            }
+        }
+
+        // Course Materials Functions
+        function populateMaterialCourses() {
+            const materialCourseSelect = document.getElementById('material-course');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+            
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+            
+            materialCourseSelect.innerHTML = '<option value="">Choose a course...</option>';
+            teacherCourses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course.id;
+                option.textContent = course.name;
+                materialCourseSelect.appendChild(option);
+            });
+        }
+
+        function addCourseMaterial(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('material-title').value;
+            const courseId = document.getElementById('material-course').value;
+            const file = document.getElementById('material-file').files[0];
+            const description = document.getElementById('material-description').value;
+
+            if (!title || !courseId || !file) {
+                alert('Please fill in required fields');
+                return;
+            }
+
+            // Validate file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be less than 10MB');
+                return;
+            }
+
+            // Convert file to base64
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const materials = JSON.parse(localStorage.getItem('courseMaterials')) || [];
+
+                const newMaterial = {
+                    id: Date.now(),
+                    courseId: parseInt(courseId),
+                    title: title,
+                    description: description,
+                    fileName: file.name,
+                    fileSize: (file.size / 1024).toFixed(2) + ' KB',
+                    fileType: file.type,
+                    fileData: e.target.result,
+                    createdBy: localStorage.getItem('userEmail'),
+                    createdAt: new Date().toLocaleDateString()
+                };
+
+                materials.push(newMaterial);
+                localStorage.setItem('courseMaterials', JSON.stringify(materials));
+
+                alert('Material uploaded successfully!');
+                document.querySelector('#materials form').reset();
+                loadCourseMaterials();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadCourseMaterials() {
+            const container = document.getElementById('course-materials-container');
+            const materials = JSON.parse(localStorage.getItem('courseMaterials')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherEmail = localStorage.getItem('userEmail');
+
+            // Group materials by course
+            const courseMap = {};
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+            
+            teacherCourses.forEach(course => {
+                courseMap[course.id] = {
+                    name: course.name,
+                    materials: materials.filter(m => m.courseId === course.id && m.createdBy === teacherEmail)
+                };
+            });
+
+            if (teacherCourses.length === 0 || Object.values(courseMap).every(c => c.materials.length === 0)) {
+                container.innerHTML = '<p style="color: #999;">No materials uploaded yet.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            Object.entries(courseMap).forEach(([courseId, courseData]) => {
+                if (courseData.materials.length > 0) {
+                    const courseSection = document.createElement('div');
+                    courseSection.className = 'material-card';
+                    
+                    let materialsHtml = `<h4 style="color: #667eea; margin-bottom: 1rem;">📚 ${courseData.name}</h4>`;
+                    
+                    courseData.materials.forEach(material => {
+                        const fileIcon = material.fileName.endsWith('.pdf') ? '📄' : 
+                                       material.fileName.endsWith('.epub') ? '📖' : 
+                                       material.fileName.endsWith('.doc') || material.fileName.endsWith('.docx') ? '📝' : '📁';
+                        
+                        materialsHtml += `
+                            <div class="material-item">
+                                <div class="material-info">
+                                    <p class="material-title">${fileIcon} ${material.title}</p>
+                                    <p class="material-meta">📄 File: ${material.fileName}</p>
+                                    <p class="material-meta">💾 Size: ${material.fileSize}</p>
+                                    ${material.description ? `<p class="material-description">${material.description}</p>` : ''}
+                                    <p class="material-meta">📅 Uploaded: ${material.createdAt}</p>
+                                </div>
+                                <button onclick="deleteCourseMaterial(${material.id})" class="delete-button">Delete</button>
+                            </div>
+                        `;
+                    });
+                    
+                    courseSection.innerHTML = materialsHtml;
+                    container.appendChild(courseSection);
+                }
+            });
+        }
+
+        function deleteCourseMaterial(materialId) {
+            if (confirm('Are you sure you want to delete this material?')) {
+                const materials = JSON.parse(localStorage.getItem('courseMaterials')) || [];
+                const updatedMaterials = materials.filter(m => m.id !== materialId);
+                localStorage.setItem('courseMaterials', JSON.stringify(updatedMaterials));
+                loadCourseMaterials();
+            }
+        }
+
+        // AI Chatbot Functions
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot-container');
+            chatbot.classList.toggle('active');
+            if (chatbot.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        // Open chatbot and send an attention message to get AI's immediate response
+        function askAIAttention() {
+            const askBtn = document.getElementById('ask-ai-button');
+            if (askBtn) askBtn.classList.remove('pulse');
+            const chatbot = document.getElementById('chatbot-container');
+            if (!chatbot.classList.contains('active')) {
+                toggleChatbot();
+            }
+            setTimeout(() => {
+                sendChatMessageWithText('Hello AI — please pay attention, teacher needs assistance.');
+                setTimeout(() => { if (askBtn) askBtn.classList.add('pulse'); }, 5000);
+            }, 250);
+        }
+
+        function sendChatMessageWithText(text) {
+            if (!text) return;
+            addChatMessage(text, 'user');
+            setTimeout(() => {
+                const response = getAIResponse(text);
+                addChatMessage(response, 'ai');
+            }, 400);
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message message-${sender}`;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-icon">🤖</div>
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            const teacherEmail = localStorage.getItem('userEmail');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+
+            // 1. Course Creation Help
+            if (message.includes('create') || message.includes('course') || message.includes('class') || message.includes('new course')) {
+                return `📚 **Create a New Course**
+
+**Steps:**
+1. Go to **My Classes** section
+2. Fill in the course details:
+   - **Course Name:** (e.g., "Advanced Python")
+   - **Description:** Brief overview
+   - **Icon/Image:** Upload a relevant image
+3. Click **Create Course**
+4. Students can now browse and enroll!
+
+**Course Design Tips:**
+- Clear title helps students find you
+- Detailed description sets expectations
+- Good icon improves visibility
+- Start with basics, build to advanced topics
+
+**Current Courses:** You have ${teacherCourses.length} course(s).
+
+Need help with content structure?`;
+            }
+
+            // 2. Assignment & Grading Help
+            if (message.includes('assignment') || message.includes('homework') || message.includes('grade') || message.includes('submit')) {
+                return `📝 **Assignment Management**
+
+**Creating Assignments:**
+1. Go to **Assignments** section
+2. Fill form:
+   - Select course
+   - Title (clear, specific)
+   - Description (be detailed!)
+   - Due date (realistic)
+   - Points (weight importance)
+3. Students see it immediately
+
+**Grading Assignments:**
+1. View submissions in Assignments section
+2. Evaluate student work
+3. Provide constructive feedback
+4. Mark as graded
+5. Students see their grades
+
+**Assignment Best Practices:**
+✅ Write clear instructions
+✅ Provide examples
+✅ Set realistic due dates
+✅ Give prompt feedback (within 3-5 days)
+✅ Include grading rubric
+✅ Provide opportunities for improvement
+
+**Grading Tips:**
+- Consistency is key
+- Focus on growth, not just scores
+- Provide specific feedback
+- Highlight strengths too
+- Encourage revision
+
+What assignment challenge are you facing?`;
+            }
+
+            // 3. Student Management
+            if (message.includes('student') || message.includes('enrollment') || message.includes('who enrolled') || message.includes('class roster')) {
+                if (teacherCourses.length === 0) {
+                    return `👥 **Student Management**
+
+You don't have any courses yet. Once you create a course, students will enroll and you'll see them in the **Students** section!
+
+**When you have students:**
+- Track who's enrolled in each course
+- View their contact info and class
+- Monitor their progress
+- See their assignments/quiz submissions
+- Identify students needing help
+
+Create your first course to get started! 🚀`;
+                } else {
+                    return `👥 **Student Management**
+
+**In the Students section, you can:**
+✅ See all students enrolled in your courses
+✅ View their contact information
+✅ Monitor individual progress
+✅ Identify struggling students
+✅ Track assignment submissions
+✅ See quiz performance
+
+**Managing Your Class:**
+1. **Monitor Progress** - Check the progress bar next to each student
+2. **Provide Support** - Contact students who are falling behind
+3. **Check Work** - Review submissions regularly
+4. **Give Feedback** - Quick feedback improves learning!
+
+**Student Success Tips:**
+- Build relationships with students
+- Set clear expectations
+- Provide regular feedback
+- Celebrate progress
+- Be approachable
+
+You're teaching ${teacherCourses.length} course(s). How many students are enrolled?`;
+                }
+            }
+
+            // 4. Quiz & Assessment
+            if (message.includes('quiz') || message.includes('test') || message.includes('assessment')) {
+                return `🎯 **Quiz & Assessment Strategy**
+
+**Why Quizzes Matter:**
+- Assess understanding
+- Identify gaps
+- Reinforce learning
+- Build confidence
+- Track progress
+
+**Best Quiz Practices:**
+✅ Align with learning objectives
+✅ Mix question types (MC, T/F, short answer)
+✅ Keep it reasonable length (10-15 min ideal)
+✅ Provide immediate feedback
+✅ Allow retakes to encourage learning
+✅ Ask follow-up questions on misconceptions
+
+**Frequency:**
+- Weekly formative quizzes (low stakes, learning focused)
+- Monthly summative quizzes (higher stakes, assessment focused)
+- Pre-tests to gauge prior knowledge
+- Post-tests to assess learning
+
+**Making It Effective:**
+1. Clear instructions
+2. Reasonable time limits
+3. Partial credit where appropriate
+4. Review misconceptions
+5. Use results to adjust teaching
+
+What quiz topics are you covering?`;
+            }
+
+            // 5. Materials & Resources
+            if (message.includes('material') || message.includes('upload') || message.includes('content') || message.includes('resource') || message.includes('document')) {
+                return `📚 **Course Materials & Resources**
+
+**Uploading Materials:**
+1. Go to **Materials** section
+2. Select course
+3. Add title and description
+4. Upload file (PDF, video link, documents)
+5. Students access from their dashboard
+
+**Types of Materials to Provide:**
+📖 **Lecture Notes** - Organized, complete notes
+📊 **Slides** - Visual summary of key concepts
+🎥 **Videos** - Explanations, demonstrations
+📝 **Transcripts** - Make videos accessible
+🔗 **Links** - Curated external resources
+💾 **Data Files** - For practice problems
+📋 **Reading Lists** - Textbooks, articles, papers
+
+**Organization Tips:**
+- Organize by topic or unit
+- Use consistent naming
+- Include dates
+- Provide context
+- Update regularly
+- Remove outdated material
+
+**Accessibility:**
+- Include transcripts for videos
+- Use clear, readable PDFs
+- Provide multiple formats
+- Check file sizes
+- Test links regularly
+
+What materials are you planning to share?`;
+            }
+
+            // 6. Teaching Strategies
+            if (message.includes('teach') || message.includes('strategy') || message.includes('pedagogy') || message.includes('method') || message.includes('effective teaching')) {
+                return `🎓 **Effective Teaching Strategies**
+
+**Active Learning:**
+- Use quizzes to check understanding
+- Encourage discussion
+- Include practice problems
+- Use real-world examples
+- Allow questions anytime
+
+**Differentiation:**
+- Provide multiple ways to learn
+- Offer additional resources for struggling students
+- Challenge advanced students
+- Adapted materials for different learning styles
+- Flexible grouping
+
+**Engagement:**
+✅ Start with a hook (question, story, problem)
+✅ Vary teaching methods
+✅ Include interactive elements
+✅ Make it relevant to students' lives
+✅ Show enthusiasm for the subject
+
+**Feedback & Support:**
+- Provide prompt feedback
+- Be specific and constructive
+- Highlight strengths
+- Show how to improve
+- One-on-one check-ins
+
+**Online/Hybrid Best Practices:**
+- Clear structure and expectations
+- Regular check-ins
+- Mix synchronous and asynchronous
+- Encourage peer interaction
+- Be responsive
+
+**Building Community:**
+- Know your students
+- Celebrate successes
+- Create safe space for questions
+- Peer collaboration
+- Respect diversity
+
+What teaching challenge are you facing?`;
+            }
+
+            // 7. Classroom Management & Motivation
+            if (message.includes('motivation') || message.includes('engagement') || message.includes('classroom management') || message.includes('difficult student')) {
+                return `💪 **Student Motivation & Engagement**
+
+**Why Students Disengage:**
+❌ Unclear expectations
+❌ Too easy or too hard
+❌ No relevance to their lives
+❌ Lack of feedback
+❌ No sense of progress
+
+**Building Motivation:**
+1. **Set Clear Goals** - Students know what to achieve
+2. **Make It Relevant** - Connect to real world
+3. **Show Progress** - Let them see improvement
+4. **Provide Choice** - Some autonomy increases motivation
+5. **Build Relationships** - Students work harder for teachers they respect
+6. **Celebrate Wins** - Progress matters!
+7. **Challenge Appropriately** - Not too easy, not impossible
+
+**Engagement Tactics:**
+- Start with interesting question
+- Use storytelling
+- Include real-world problems
+- Peer collaboration
+- Hands-on activities
+- Variety in teaching methods
+
+**Dealing with Disengagement:**
+1. Identify root cause (difficulty, lack of relevance, personal issues)
+2. Have 1-on-1 conversations
+3. Adjust assignments
+4. Provide additional support
+5. Communicate with parents if needed
+
+**Remember:**
+- Every student can learn
+- Different paths, same destination
+- Your encouragement matters
+- Progress over perfection
+
+What student engagement issue are you dealing with?`;
+            }
+
+            // 8. Assessment & Feedback
+            if (message.includes('feedback') || message.includes('assessment') || message.includes('evaluation')) {
+                return `📊 **Effective Feedback & Assessment**
+
+**Quality Feedback:**
+✅ Specific (not "good job" but "your analysis was well-structured")
+✅ Timely (within 3-5 days)
+✅ Actionable (tell them how to improve)
+✅ Balanced (acknowledge strengths and areas for growth)
+✅ Encouraging (motivate further effort)
+
+**Feedback Formula:**
+1. **What they did well**: "Your thesis was clear..."
+2. **What needs improvement**: "The evidence needs..."
+3. **How to improve**: "Try adding specific examples..."
+4. **Encouragement**: "Great effort! Keep it up!"
+
+**Assessment Methods:**
+- Formative (frequent, low-stakes, learning)
+- Summative (less frequent, higher-stakes, grading)
+- Authentic (real-world tasks)
+- Performance (demonstrate skill)
+- Peer assessment (students grade each other)
+- Self-assessment (students reflect)
+
+**Tracking Progress:**
+- Use rubrics for consistent grading
+- Keep detailed records
+- Identify patterns
+- Adjust instruction based on data
+- Communicate progress to parents
+
+**Grading Philosophy:**
+- Grade based on learning, not behavior
+- Provide retake opportunities
+- Give credit for improvement
+- Use standards-based grading if possible
+- Focus on growth
+
+What assessment approach are you using?`;
+            }
+
+            // 9. Hello & General Help
+            if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
+                return `👋 **Welcome to EduAI Teaching Assistant!**
+
+I can help you with:
+🎓 **Course Management** - Create, organize, manage courses
+📝 **Assignments** - Design engaging assignments, grade work
+🧑‍🎓 **Student Tracking** - Monitor progress, identify struggling students
+📚 **Materials** - Share resources effectively
+🎯 **Teaching Strategies** - Improve instruction
+💪 **Motivation** - Engage disengaged students
+📊 **Assessment** - Effective feedback and evaluation
+
+${teacherCourses.length > 0 ? `**You're teaching:** ${teacherCourses.map(c => c.name).join(', ')}\n\n` : ''}**What do you need help with today?**`;
+            }
+
+            // 10. Default Response
+            return `🎓 **Teaching Assistant**
+
+I can help you with:
+✅ Creating and managing courses
+✅ Designing assignments and quizzes
+✅ Tracking student progress
+✅ Uploading course materials
+✅ Teaching strategies and tips
+✅ Grading and assessment
+✅ Student motivation and engagement
+✅ Classroom management
+
+**Try asking about:**
+- "How do I create a course?"
+- "Tips for engaging students?"
+- "How to give effective feedback?"
+- "Student management?"
+- "Teaching strategies?"
+
+What would you like help with?`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Settings functions for teacher
+        function loadSettingsData(role) {
+            const userEmail = localStorage.getItem('userEmail');
+            const userName = localStorage.getItem('userName');
+            const userPhoto = localStorage.getItem('userPhoto');
+            
+            // Get user data from teachers array
+            const users = JSON.parse(localStorage.getItem(role === 'student' ? 'students' : 'teachers')) || [];
+            const userRecord = users.find(u => u.email === userEmail) || {};
+
+            // Populate fields
+            document.getElementById('settings-name').value = userName || '';
+            document.getElementById('settings-email').value = userEmail || '';
+            document.getElementById('settings-contact').value = userRecord.contact || '';
+
+            const photoEl = document.getElementById('profile-photo-large');
+            if (photoEl) {
+                if (userPhoto) {
+                    photoEl.src = userPhoto;
+                } else {
+                    photoEl.src = 'https://via.placeholder.com/240?text=You';
+                }
+            }
+        }
+
+        function updateSettingsPhoto() {
+            const fileInput = document.getElementById('settings-photo-file');
+            const file = fileInput && fileInput.files && fileInput.files[0];
+            if (!file) { alert('No file selected'); return; }
+
+            if (!file.type.startsWith('image/')) { alert('Only image files allowed'); return; }
+            if (file.size > 5 * 1024 * 1024) { alert('File must be under 5MB'); return; }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const photoData = e.target.result;
+                localStorage.setItem('userPhoto', photoData);
+                const photoEl = document.getElementById('profile-photo-large');
+                if (photoEl) photoEl.src = photoData;
+                
+                // Also update header photo
+                const headerPhotoEl = document.getElementById('teacher-photo');
+                if (headerPhotoEl) headerPhotoEl.src = photoData;
+
+                alert('Photo updated successfully');
+                fileInput.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeSettingsPhoto() {
+            localStorage.removeItem('userPhoto');
+            const photoEl = document.getElementById('profile-photo-large');
+            if (photoEl) photoEl.src = 'https://via.placeholder.com/240?text=You';
+            const headerPhotoEl = document.getElementById('teacher-photo');
+            if (headerPhotoEl) headerPhotoEl.src = 'https://via.placeholder.com/96?text=You';
+            alert('Photo removed');
+        }
+
+        function saveSettingsChanges() {
+            const userEmail = localStorage.getItem('userEmail');
+            const newName = document.getElementById('settings-name').value || '';
+            const newContact = document.getElementById('settings-contact').value || '';
+
+            if (!newName) { alert('Name is required'); return; }
+
+            // Update localStorage quick references
+            localStorage.setItem('userName', newName);
+
+            // Update teachers array
+            const teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+            const idx = teachers.findIndex(t => t.email === userEmail);
+            if (idx !== -1) {
+                teachers[idx].name = newName;
+                teachers[idx].contact = newContact;
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+            }
+
+            // Update UI
+            const nameEl = document.getElementById('teacher-name');
+            if (nameEl) nameEl.textContent = newName;
+
+            alert('Settings saved successfully');
+        }
+
+        function requestAccountDeletion() {
+            const userEmail = localStorage.getItem('userEmail');
+            const userName = localStorage.getItem('userName');
+
+            if (!confirm('Are you sure you want to request account deletion? This will send a request to administrators for review.')) return;
+
+            // Create or update deletion requests
+            const deletionRequests = JSON.parse(localStorage.getItem('accountDeletionRequests')) || [];
+            const existing = deletionRequests.find(r => r.email === userEmail);
+
+            if (existing) {
+                alert('You have already submitted a deletion request. An administrator will review it soon.');
+                return;
+            }
+
+            const request = {
+                email: userEmail,
+                name: userName,
+                userType: 'teacher',
+                requestDate: new Date().toLocaleString(),
+                status: 'pending'
+            };
+
+            deletionRequests.push(request);
+            localStorage.setItem('accountDeletionRequests', JSON.stringify(deletionRequests));
+
+            alert('Account deletion request submitted. Administrators will review your request within 24 hours.');
+        }
+
+        // Load enrolled students for teacher's courses
+        function loadEnrolledStudents() {
+            const teacherEmail = localStorage.getItem('userEmail');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const courseEnrollments = JSON.parse(localStorage.getItem('courseEnrollments')) || [];
+            
+            // Get courses created by this teacher
+            const teacherCourses = courses.filter(c => c.createdBy === teacherEmail);
+            const teacherCourseIds = teacherCourses.map(c => parseInt(c.id));
+            
+            // Get students enrolled in teacher's courses using enrollment records
+            const enrolledStudentsList = new Map();
+            
+            courseEnrollments.forEach(enrollment => {
+                if (teacherCourseIds.includes(parseInt(enrollment.courseId))) {
+                    const student = students.find(s => s.email === enrollment.studentEmail);
+                    if (student) {
+                        if (!enrolledStudentsList.has(student.email)) {
+                            enrolledStudentsList.set(student.email, {
+                                name: student.name,
+                                email: student.email,
+                                contact: student.contact || '-',
+                                class: student.class || '-',
+                                section: student.section || '-',
+                                courses: []
+                            });
+                        }
+                        const courseRecord = teacherCourses.find(c => parseInt(c.id) === parseInt(enrollment.courseId));
+                        if (courseRecord && !enrolledStudentsList.get(student.email).courses.includes(courseRecord.name)) {
+                            enrolledStudentsList.get(student.email).courses.push(courseRecord.name);
+                        }
+                    }
+                }
+            });
+            
+            const tbody = document.getElementById('enrolled-students-tbody');
+            if (enrolledStudentsList.size === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #999;">No students enrolled in your courses yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            enrolledStudentsList.forEach((student, email) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${student.name}</strong></td>
+                    <td>${student.email}</td>
+                    <td>${student.contact}</td>
+                    <td>${student.class}</td>
+                    <td>${student.section}</td>
+                    <td style="font-size: 0.9rem; color: #667eea;">${student.courses.join(', ')}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>

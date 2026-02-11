@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - EduAI</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .dashboard-sidebar h3 {
+            padding: 0 1.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: background 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: white;
+        }
+
+        .sidebar-logout {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+        }
+
+        .sidebar-logout button {
+            width: 100%;
+            padding: 0.8rem;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-logout button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard-main {
+            background: #f8f9fa;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-message h2 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-message p {
+            color: #666;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.8rem;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .courses-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .course-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        .course-content {
+            padding: 1rem;
+        }
+
+        .course-content h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-content p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                z-index: 1000;
+            }
+
+            .dashboard-main {
+                margin-top: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <h3>📚 Dashboard</h3>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="showSection('overview', event)" class="active">Overview</a></li>
+                <li><a href="#" onclick="showSection('courses', event)">Browse Courses</a></li>
+                <li><a href="#" onclick="showSection('progress', event)">Progress</a></li>
+                <li><a href="#" onclick="showSection('assignments', event)">Assignments</a></li>
+                <li><a href="#" onclick="showSection('quiz', event)">📝 Quiz</a></li>
+                <li><a href="#" onclick="showSection('materials', event)">📚 Materials</a></li>
+                <li><a href="#" onclick="showSection('results', event)">Results</a></li>
+                <li><a href="#" onclick="showSection('settings', event)">Settings</a></li>
+            </ul>
+            <div class="sidebar-logout">
+                <button onclick="handleLogout()">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Overview Section -->
+            <section class="section active" id="overview">
+                <div class="dashboard-header">
+                    <div class="welcome-message">
+                            <div style="display:flex; align-items:center; gap:0.8rem;">
+                                <img id="student-photo" src="" alt="Profile" style="width:56px; height:56px; object-fit:cover; border-radius:50%; border:2px solid #e9eefb; box-shadow:0 2px 6px rgba(0,0,0,0.08);"/>
+                                <h2 style="margin:0;">Welcome, <span id="student-name">Student</span>! 👋</h2>
+                            </div>
+                        <p>Here's your learning overview</p>
+                    </div>
+                        <div style="text-align: right; color: #666; display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
+                        <p id="current-date"></p>
+                            <button onclick="openEditProfileModal('student')" style="background:transparent; border:1px solid #667eea; color:#667eea; padding:0.4rem 0.6rem; border-radius:6px; cursor:pointer; font-weight:600;">Edit Profile</button>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Active Courses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Completed Lessons</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-number">--</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-number">0hrs</div>
+                        <div class="stat-label">Learning Time</div>
+                    </div>
+                </div>
+
+                <!-- Recent Courses -->
+                <div class="courses-section">
+                    <h3>📖 Your Recent Courses</h3>
+                    <div class="courses-grid" id="courses-container">
+                        <p style="color: #999; grid-column: 1/-1; text-align: center; padding: 2rem;">No courses enrolled yet. Check available courses to get started!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Courses Section -->
+            <section class="section" id="courses">
+                <h2>Available Courses</h2>
+                <p style="color: #666; margin-top: 1rem;">Browse and enroll in courses created by teachers.</p>
+                <div id="available-courses-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+                    <p style="color: #999; grid-column: 1/-1; text-align: center;">Loading courses...</p>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="section" id="progress">
+                <h2>Learning Progress</h2>
+                <p style="color: #666; margin-top: 1rem;">Track your progress across all courses.</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                    <!-- Overall Progress Pie Chart -->
+                    <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <h3 style="color: #667eea; margin-bottom: 1rem; text-align: center;">Overall Progress</h3>
+                        <canvas id="progress-pie-chart" style="max-width: 300px; margin: 0 auto;"></canvas>
+                    </div>
+                    
+                    <!-- Course-wise Progress -->
+                    <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <h3 style="color: #667eea; margin-bottom: 1rem;">Course Progress Details</h3>
+                        <div id="course-progress-details" style="max-height: 400px; overflow-y: auto;">
+                            <p style="color: #999;">No courses enrolled yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Summary Stats -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+                    <div style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); padding: 1.5rem; border-radius: 10px; border-left: 4px solid #667eea;">
+                        <p style="color: #999; font-size: 0.9rem; margin-bottom: 0.5rem;">Courses Enrolled</p>
+                        <p style="font-size: 2rem; font-weight: 700; color: #667eea;" id="stat-enrolled-courses">0</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, rgba(81, 207, 102, 0.1) 0%, rgba(76, 175, 80, 0.1) 100%); padding: 1.5rem; border-radius: 10px; border-left: 4px solid #51cf66;">
+                        <p style="color: #999; font-size: 0.9rem; margin-bottom: 0.5rem;">Completed Courses</p>
+                        <p style="font-size: 2rem; font-weight: 700; color: #51cf66;" id="stat-completed-courses">0</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%); padding: 1.5rem; border-radius: 10px; border-left: 4px solid #ffc107;">
+                        <p style="color: #999; font-size: 0.9rem; margin-bottom: 0.5rem;">Average Score</p>
+                        <p style="font-size: 2rem; font-weight: 700; color: #ffc107;" id="stat-average-score">0%</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Assignments Section -->
+            <section class="section" id="assignments">
+                <h2>Assignments</h2>
+                <p style="color: #666; margin-top: 1rem;">View assignments for your enrolled courses.</p>
+                <div id="student-assignments-list" style="display: grid; gap: 1rem; margin-top: 2rem;">
+                    <p style="color: #999;">No assignments assigned yet.</p>
+                </div>
+            </section>
+
+            <!-- Quiz Section -->
+            <section class="section" id="quiz">
+                <h2>📝 Quiz</h2>
+                <p style="color: #666; margin-top: 1rem;">Take quizzes for your enrolled courses to test your knowledge.</p>
+                <div id="quiz-list" style="display: grid; gap: 1rem; margin-top: 2rem;">
+                    <p style="color: #999;">No quizzes available yet. Enroll in courses to access their quizzes.</p>
+                </div>
+            </section>
+
+            <!-- Materials Section -->
+            <section class="section" id="materials">
+                <h2>📚 Course Materials</h2>
+                <p style="color: #666; margin-top: 1rem;">Access study materials (PDFs, ebooks, documents) from your enrolled courses.</p>
+                <div id="student-materials-container" class="materials-container">
+                    <p style="color: #999;">No materials available yet. Enroll in courses to access their materials.</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="section" id="results">
+                <h2>Results</h2>
+                <p style="color: #666; margin-top: 1rem;">Check your test results and scores.</p>
+            </section>
+
+            <!-- Settings Section with Profile Management -->
+            <section class="section" id="settings">
+                <h2>Settings & Profile</h2>
+                <p style="color: #666; margin-top: 1rem; margin-bottom: 2rem;">Manage your profile information and account settings.</p>
+
+                <!-- Profile Photo and Basic Info -->
+                <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">👤 Profile Photo</h3>
+                    <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                        <img id="profile-photo-large" src="" alt="Profile Large" style="width:120px; height:120px; object-fit:cover; border-radius:12px; border:2px solid #e0e0e0;" />
+                        <div style="flex: 1;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Upload New Photo (PNG/JPEG, max 5MB)</label>
+                            <input type="file" id="settings-photo-file" accept="image/png,image/jpeg" style="display: block; margin-bottom: 1rem;" />
+                            <button onclick="updateSettingsPhoto()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.5rem 1rem; border: none; border-radius: 6px; margin-right: 0.5rem; cursor: pointer;">Update Photo</button>
+                            <button onclick="removeSettingsPhoto()" style="background: white; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">Remove Photo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">📝 Personal Information</h3>
+                    <div style="display: grid; gap: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Full Name</label>
+                            <input type="text" id="settings-name" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" />
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Email Address</label>
+                            <input type="email" id="settings-email" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" />
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Contact Number</label>
+                            <input type="tel" id="settings-contact" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" placeholder="+1 (555) 123-4567" />
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Class</label>
+                                <input type="text" id="settings-class" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" />
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Section</label>
+                                <input type="text" id="settings-section" style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Actions -->
+                <div style="background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">⚙️ Account Actions</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button onclick="saveSettingsChanges()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.6rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Save Changes</button>
+                        <button onclick="requestAccountDeletion()" style="background: white; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600;">Request Account Deletion</button>
+                    </div>
+                    <p style="color: #999; font-size: 0.9rem; margin-top: 0.5rem;">⚠️ Deletion requests are reviewed and processed by administrators.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- AI Chatbot -->
+    <button class="ask-ai-button pulse" id="ask-ai-button" onclick="askAIAttention()">Ask AI</button>
+    <button class="chatbot-button" onclick="toggleChatbot()" title="Chat with AI">💬</button>
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">
+            <h3>EduAI Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message message-ai">
+                <div class="message-icon">🤖</div>
+                <div>
+                    <div class="message-text">Hi! I'm your AI learning assistant. How can I help you today?</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="chatbot-send" onclick="sendChatMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        // Get user data from localStorage
+        window.addEventListener('DOMContentLoaded', function() {
+            const userName = localStorage.getItem('userName') || 'Student';
+            document.getElementById('student-name').textContent = userName;
+
+            // Load profile photo and profile section
+            const userPhoto = localStorage.getItem('userPhoto');
+            if (userPhoto) {
+                const el = document.getElementById('student-photo'); if (el) el.src = userPhoto;
+                const el2 = document.getElementById('profile-photo-large'); if (el2) el2.src = userPhoto;
+            } else {
+                const el = document.getElementById('student-photo'); if (el) el.src = 'https://via.placeholder.com/96?text=You';
+                const el2 = document.getElementById('profile-photo-large'); if (el2) el2.src = 'https://via.placeholder.com/240?text=You';
+            }
+            const userEmail = localStorage.getItem('userEmail') || '';
+            const profileEmailEl = document.getElementById('profile-email'); if (profileEmailEl) profileEmailEl.textContent = userEmail;
+            const profileNameEl = document.getElementById('profile-name'); if (profileNameEl) profileNameEl.textContent = userName;
+
+            // Display current date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('en-US', options);
+            document.getElementById('current-date').textContent = today;
+
+            // Check if user is logged in
+            const userType = localStorage.getItem('userType');
+            if (userType !== 'student') {
+                window.location.href = 'login.html';
+            }
+
+            // Ensure demo student sees all demo courses: merge any missing demo course IDs
+            (function ensureDemoEnrollment() {
+                const userEmailLocal = localStorage.getItem('userEmail') || '';
+                // treat emails like stu1@demo.com .. stu5@demo.com as demo students
+                if (userEmailLocal && userEmailLocal.endsWith('@demo.com') && userEmailLocal.startsWith('stu')) {
+                    const allCourses = JSON.parse(localStorage.getItem('courses')) || [];
+                    if (allCourses.length > 0) {
+                        const existing = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+                        const existingNums = existing.map(id => parseInt(id));
+                        const demoIds = allCourses.map(c => parseInt(c.id));
+                        const union = Array.from(new Set([...existingNums, ...demoIds]));
+                        localStorage.setItem('enrolledCourses', JSON.stringify(union));
+                    }
+                }
+            })();
+
+            // Load and display courses added by teachers
+            loadEnrolledCourses();
+            loadAvailableCourses();
+            loadStudentAssignments();
+            loadStudentQuizzes();
+            loadStudentMaterials();
+            updateDashboardStatistics();
+            
+            // Load progress chart with a small delay to ensure Chart.js is loaded
+            setTimeout(() => {
+                loadProgressChart();
+            }, 100);
+        });
+
+        // Edit profile modal for student
+        function openEditProfileModal(role) {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.id = 'edit-profile-overlay';
+            modalOverlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:3000;';
+            const modal = document.createElement('div');
+            modal.style.cssText = 'background:white; padding:1.2rem; border-radius:10px; width:90%; max-width:520px;';
+
+            const currentName = localStorage.getItem('userName') || '';
+            const currentEmail = localStorage.getItem('userEmail') || '';
+
+            modal.innerHTML = `
+                <h3 style="color:#667eea;">Edit Profile</h3>
+                <div style="margin-top:0.8rem;"><label style="display:block; margin-bottom:0.4rem;">Full Name</label><input id="edit-fullname" style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;" value="${currentName}" /></div>
+                <div style="margin-top:0.8rem;"><label style="display:block; margin-bottom:0.4rem;">Email</label><input id="edit-email" style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;" value="${currentEmail}" disabled /></div>
+                <div style="margin-top:0.8rem;"><label style="display:block; margin-bottom:0.4rem;">Profile Photo (PNG/JPEG, max 5MB)</label><input type="file" id="edit-photo-file" accept="image/png,image/jpeg" /></div>
+                <div style="text-align:right; margin-top:1rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+                    <button onclick="removeStudentPhoto()" style="background:#fff; border:1px solid #ff6b6b; color:#ff6b6b; padding:0.45rem 0.6rem; border-radius:6px;">Remove Photo</button>
+                    <button onclick="closeEditProfileModal()" style="margin-right:0.6rem;">Cancel</button>
+                    <button onclick="saveProfileEdit('student')" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:0.5rem 0.8rem; border:none; border-radius:6px;">Save</button>
+                </div>
+            `;
+            modalOverlay.appendChild(modal);
+            document.body.appendChild(modalOverlay);
+        }
+
+        function closeEditProfileModal() { const m = document.getElementById('edit-profile-overlay'); if (m) m.remove(); }
+
+        function saveProfileEdit(role) {
+            const name = document.getElementById('edit-fullname').value || '';
+            const email = localStorage.getItem('userEmail');
+            const fileInput = document.getElementById('edit-photo-file');
+            const file = fileInput && fileInput.files && fileInput.files[0];
+
+            function persist(photoData) {
+                // Update localStorage quick references
+                localStorage.setItem('userName', name);
+                if (photoData) localStorage.setItem('userPhoto', photoData);
+
+                // Update students array
+                const students = JSON.parse(localStorage.getItem('students')) || [];
+                const idx = students.findIndex(s => s.email === email);
+                if (idx !== -1) {
+                    students[idx].name = name;
+                    if (photoData) students[idx].photo = photoData;
+                    localStorage.setItem('students', JSON.stringify(students));
+                }
+
+                // Update UI
+                const nameEl = document.getElementById('student-name'); if (nameEl) nameEl.textContent = name;
+                const profileNameEl = document.getElementById('profile-name'); if (profileNameEl) profileNameEl.textContent = name;
+                const photoEl = document.getElementById('student-photo'); if (photoEl && (photoData || localStorage.getItem('userPhoto'))) photoEl.src = photoData || localStorage.getItem('userPhoto');
+                const photoLarge = document.getElementById('profile-photo-large'); if (photoLarge && (photoData || localStorage.getItem('userPhoto'))) photoLarge.src = photoData || localStorage.getItem('userPhoto');
+
+                closeEditProfileModal();
+            }
+
+            if (file) {
+                // Validate type and size
+                if (!file.type.startsWith('image/')) { alert('Only image files are allowed'); return; }
+                if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5MB'); return; }
+                const reader = new FileReader();
+                reader.onload = function(e) { persist(e.target.result); };
+                reader.readAsDataURL(file);
+            } else {
+                persist(null);
+            }
+        }
+
+        function removeStudentPhoto() {
+            const email = localStorage.getItem('userEmail');
+            // Remove from localStorage
+            localStorage.removeItem('userPhoto');
+            // Update students array
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const idx = students.findIndex(s => s.email === email);
+            if (idx !== -1) { delete students[idx].photo; localStorage.setItem('students', JSON.stringify(students)); }
+            // Update UI
+            const photoEl = document.getElementById('student-photo'); if (photoEl) photoEl.src = 'https://via.placeholder.com/96?text=You';
+            const photoLarge = document.getElementById('profile-photo-large'); if (photoLarge) photoLarge.src = 'https://via.placeholder.com/240?text=You';
+            closeEditProfileModal();
+        }
+
+        function updateDashboardStatistics() {
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+            const studentAnswers = JSON.parse(localStorage.getItem('studentAnswers')) || [];
+
+            // Count active courses
+            const uniqueEnrolledIds = [...new Set(enrolledCourses.map(id => parseInt(id)))];
+            document.querySelector('.stat-card:nth-child(1) .stat-number').textContent = uniqueEnrolledIds.length;
+
+            // Count relevant assignments
+            const relevantAssignments = assignments.filter(a => 
+                uniqueEnrolledIds.some(id => parseInt(a.courseId) === id)
+            );
+            document.querySelector('.stat-card:nth-child(2) .stat-number').textContent = relevantAssignments.length;
+
+            // Calculate average score from completed quizzes
+            if (studentAnswers.length > 0) {
+                const totalScore = studentAnswers.reduce((sum, a) => sum + (a.score || 0), 0);
+                const avgScore = ((totalScore / studentAnswers.length) * 100).toFixed(0);
+                document.querySelector('.stat-card:nth-child(3) .stat-number').textContent = avgScore + '%';
+            }
+
+            // Count relevant quizzes for learning time estimation
+            const relevantQuizzes = quizzes.filter(q => 
+                uniqueEnrolledIds.some(id => parseInt(q.courseId) === id)
+            );
+            document.querySelector('.stat-card:nth-child(4) .stat-number').textContent = (relevantQuizzes.length * 0.5).toFixed(1) + 'hrs';
+        }
+
+        function loadProgressChart() {
+            const studentEmail = localStorage.getItem('userEmail');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const courseEnrollments = JSON.parse(localStorage.getItem('courseEnrollments')) || [];
+            const studentProgress = JSON.parse(localStorage.getItem('studentProgress')) || [];
+
+            // Get enrolled courses for this student
+            const enrolledCourseIds = courseEnrollments
+                .filter(e => e.studentEmail === studentEmail)
+                .map(e => parseInt(e.courseId));
+
+            const uniqueEnrolledIds = [...new Set(enrolledCourseIds)];
+            const enrolledCoursesList = courses.filter(c => uniqueEnrolledIds.includes(parseInt(c.id)));
+
+            // Update stats
+            document.getElementById('stat-enrolled-courses').textContent = uniqueEnrolledIds.length;
+
+            // Get completed courses (progress >= 100)
+            const completedCourses = studentProgress.filter(p => 
+                p.studentEmail === studentEmail && p.progress >= 100
+            ).length;
+            document.getElementById('stat-completed-courses').textContent = completedCourses;
+
+            // Calculate average score
+            const courseProgresses = studentProgress.filter(p => p.studentEmail === studentEmail);
+            let averageScore = 0;
+            if (courseProgresses.length > 0) {
+                averageScore = Math.round(courseProgresses.reduce((sum, p) => sum + p.progress, 0) / courseProgresses.length);
+            }
+            document.getElementById('stat-average-score').textContent = averageScore + '%';
+
+            // Prepare pie chart data
+            const chartCanvas = document.getElementById('progress-pie-chart');
+            if (!chartCanvas) return;
+
+            // Create data for pie chart - courses by progress level
+            const notStarted = courseProgresses.filter(p => p.progress === 0).length;
+            const inProgress = courseProgresses.filter(p => p.progress > 0 && p.progress < 100).length;
+            const completed = courseProgresses.filter(p => p.progress >= 100).length;
+
+            // Destroy existing chart if any
+            if (window.progressPieChart && typeof window.progressPieChart.destroy === 'function') {
+                window.progressPieChart.destroy();
+            }
+
+            // Create new pie chart
+            const ctx = chartCanvas.getContext('2d');
+            window.progressPieChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Not Started', 'In Progress', 'Completed'],
+                    datasets: [{
+                        data: [notStarted, inProgress, completed],
+                        backgroundColor: [
+                            '#e0e0e0',
+                            '#ffc107',
+                            '#51cf66'
+                        ],
+                        borderColor: ['#fff', '#fff', '#fff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 13,
+                                    weight: '600'
+                                },
+                                color: '#666'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Load course progress details
+            const courseDetailsDiv = document.getElementById('course-progress-details');
+            let detailsHtml = '';
+
+            if (enrolledCoursesList.length === 0) {
+                detailsHtml = '<p style="color: #999; text-align: center; padding: 2rem;">No courses enrolled yet.</p>';
+            } else {
+                enrolledCoursesList.forEach(course => {
+                    const progRec = studentProgress.find(p => p.studentEmail === studentEmail && parseInt(p.courseId) === parseInt(course.id));
+                    const progress = progRec ? progRec.progress : 0;
+                    const status = progress === 0 ? '⏱️ Not Started' : progress >= 100 ? '✅ Completed' : '📚 In Progress';
+                    
+                    detailsHtml += `
+                        <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <span style="font-weight: 600; color: #333;">${course.name}</span>
+                                <span style="font-size: 0.85rem; font-weight: 600; color: #667eea;">${progress}%</span>
+                            </div>
+                            <div style="background: #f0f0f0; height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 0.5rem;">
+                                <div style="background: linear-gradient(90deg, #667eea, #764ba2); height: 100%; width: ${progress}%; border-radius: 3px; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="font-size: 0.75rem; color: #999;">${status}</div>
+                        </div>
+                    `;
+                });
+            }
+            courseDetailsDiv.innerHTML = detailsHtml;
+        }
+
+        function loadEnrolledCourses() {
+            const coursesContainer = document.getElementById('courses-container');
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+            const allCourses = JSON.parse(localStorage.getItem('courses')) || [];
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+            const materials = JSON.parse(localStorage.getItem('courseMaterials')) || [];
+
+            if (allCourses.length === 0) {
+                coursesContainer.innerHTML = '<p style="color: #999; grid-column: 1/-1; text-align: center; padding: 2rem;">No courses available yet. Check back soon!</p>';
+                return;
+            }
+
+            if (enrolledCourses.length === 0) {
+                coursesContainer.innerHTML = '<p style="color: #999; grid-column: 1/-1; text-align: center; padding: 2rem;">No courses enrolled yet. Explore available courses in the Browse Courses section!</p>';
+                return;
+            }
+
+            coursesContainer.innerHTML = '';
+            // Remove duplicates and filter enrolled courses
+            const uniqueEnrolledIds = [...new Set(enrolledCourses.map(id => parseInt(id)))];
+            uniqueEnrolledIds.forEach(courseId => {
+                const course = allCourses.find(c => parseInt(c.id) === courseId);
+                if (course) {
+                    // Count related content for this course
+                    const courseAssignments = assignments.filter(a => parseInt(a.courseId) === courseId);
+                    const courseQuizzes = quizzes.filter(q => parseInt(q.courseId) === courseId);
+                    const courseMaterials = materials.filter(m => parseInt(m.courseId) === courseId);
+
+                    const courseCard = document.createElement('div');
+                    courseCard.className = 'course-card';
+
+                    const studentEmail = localStorage.getItem('userEmail');
+                    const studentProgressArr = JSON.parse(localStorage.getItem('studentProgress')) || [];
+                    const progRec = studentProgressArr.find(p => p.studentEmail === studentEmail && parseInt(p.courseId) === courseId);
+                    const progressValue = progRec ? progRec.progress : 0;
+
+                    courseCard.innerHTML = `
+                        <div class="course-header" style="background-image: url('${course.icon}'); background-size: cover; background-position: center; min-height: 150px;"></div>
+                        <div class="course-content">
+                            <h4 style="margin-bottom: 0.3rem;">${course.name}</h4>
+                            <p style="color: #999; font-size: 0.85rem; margin-bottom: 0.8rem;">👨‍🏫 Teacher: ${course.createdBy}</p>
+                            <p style="margin-bottom: 1rem;">${course.description}</p>
+                            
+                            <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 5px; margin-bottom: 1rem;">
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; font-size: 0.85rem;">
+                                    <div style="text-align: center;">
+                                        <div style="color: #667eea; font-weight: bold; font-size: 1.2rem;">${courseQuizzes.length}</div>
+                                        <div style="color: #999;">Quizzes</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="color: #667eea; font-weight: bold; font-size: 1.2rem;">${courseAssignments.length}</div>
+                                        <div style="color: #999;">Assignments</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="color: #667eea; font-weight: bold; font-size: 1.2rem;">${courseMaterials.length}</div>
+                                        <div style="color: #999;">Materials</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progressValue}%;"></div>
+                            </div>
+                            <div class="progress-text">${progressValue}% Complete</div>
+                            <p style="color: #999; font-size: 0.8rem; margin-top: 0.8rem;">📅 Added: ${course.createdAt}</p>
+                        </div>
+                    `;
+                    coursesContainer.appendChild(courseCard);
+                }
+            });
+        }
+
+        function loadAvailableCourses() {
+            const coursesList = document.getElementById('available-courses-list');
+            const allCourses = JSON.parse(localStorage.getItem('courses')) || [];
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+
+            if (allCourses.length === 0) {
+                coursesList.innerHTML = '<p style="color: #999; grid-column: 1/-1; text-align: center; padding: 2rem;">No courses created by teachers yet.</p>';
+                return;
+            }
+
+            coursesList.innerHTML = '';
+            // Remove duplicate courses before displaying
+            const uniqueCourses = [];
+            const seenIds = new Set();
+            allCourses.forEach(course => {
+                const id = parseInt(course.id);
+                if (!seenIds.has(id)) {
+                    seenIds.add(id);
+                    uniqueCourses.push(course);
+                }
+            });
+            
+            uniqueCourses.forEach(course => {
+                const isEnrolled = enrolledCourses.some(id => parseInt(id) === parseInt(course.id));
+                const courseCard = document.createElement('div');
+                courseCard.className = 'course-card';
+                courseCard.style.cssText = 'cursor: pointer;';
+                courseCard.innerHTML = `
+                    <div class="course-header" style="background-image: url('${course.icon}'); background-size: cover; background-position: center; min-height: 150px;"></div>
+                    <div class="course-content">
+                        <h4>${course.name}</h4>
+                        <p>${course.description}</p>
+                        <button onclick="enrollCourse(${course.id})" style="width: 100%; padding: 0.8rem; background: ${isEnrolled ? '#ccc' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'}; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 1rem;" ${isEnrolled ? 'disabled' : ''}>
+                            ${isEnrolled ? '✓ Enrolled' : 'Enroll Now'}
+                        </button>
+                    </div>
+                `;
+                coursesList.appendChild(courseCard);
+            });
+        }
+
+        function enrollCourse(courseId) {
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+            const numericCourseId = parseInt(courseId);
+            const studentEmail = localStorage.getItem('userEmail');
+            
+            // Check if already enrolled using numeric comparison
+            const alreadyEnrolled = enrolledCourses.some(id => parseInt(id) === numericCourseId);
+            
+            if (!alreadyEnrolled) {
+                enrolledCourses.push(numericCourseId);
+                localStorage.setItem('enrolledCourses', JSON.stringify(enrolledCourses));
+                
+                // Track enrollment for teacher dashboard
+                const courseEnrollments = JSON.parse(localStorage.getItem('courseEnrollments')) || [];
+                const enrollmentRecord = {
+                    courseId: numericCourseId,
+                    studentEmail: studentEmail,
+                    enrollmentDate: new Date().toLocaleString()
+                };
+                courseEnrollments.push(enrollmentRecord);
+                localStorage.setItem('courseEnrollments', JSON.stringify(courseEnrollments));
+                
+                alert('Successfully enrolled in course!');
+                loadAvailableCourses();
+                loadEnrolledCourses();
+                loadStudentQuizzes();
+                loadStudentAssignments();
+                loadStudentMaterials();
+            }
+        }
+
+        function loadStudentAssignments() {
+            const assignmentsList = document.getElementById('student-assignments-list');
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+
+            // Filter assignments for enrolled courses with type-safe comparison
+            const relevantAssignments = assignments.filter(a => 
+                enrolledCourses.some(id => parseInt(id) === parseInt(a.courseId))
+            );
+
+            if (relevantAssignments.length === 0) {
+                assignmentsList.innerHTML = '<p style="color: #999;">No assignments assigned yet. Enroll in courses to see their assignments.</p>';
+                return;
+            }
+
+            assignmentsList.innerHTML = '';
+            relevantAssignments.forEach(assignment => {
+                const course = courses.find(c => c.id === assignment.courseId);
+                const studentEmail = localStorage.getItem('userEmail');
+                const assignmentSubmissions = JSON.parse(localStorage.getItem('assignmentSubmissions')) || [];
+                const hasSubmitted = assignmentSubmissions.some(s => s.assignmentId === assignment.id && s.studentEmail === studentEmail);
+                const courseName = course ? course.name : 'Unknown Course';
+                const dueDate = new Date(assignment.dueDate);
+                const today = new Date();
+                const isOverdue = dueDate < today;
+
+                const assignmentItem = document.createElement('div');
+                assignmentItem.style.cssText = 'background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid ' + (isOverdue ? '#ff6b6b' : '#667eea') + ';';
+                assignmentItem.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h4 style="color: #667eea; margin-bottom: 0.3rem;">${assignment.title}</h4>
+                            <p style="color: #999; font-size: 0.9rem; margin-bottom: 0.5rem;">📚 Course: ${courseName}</p>
+                            <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.8rem;">${assignment.description}</p>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; font-size: 0.9rem;">
+                                <div style="color: ${isOverdue ? '#ff6b6b' : '#666'};">📅 Due: ${assignment.dueDate} ${isOverdue ? '(Overdue)' : ''}</div>
+                                <div>⭐ Points: ${assignment.points}</div>
+                                <div>📝 Created: ${assignment.createdAt}</div>
+                            </div>
+                        </div>
+                        ${ hasSubmitted ? '<button style="padding: 0.6rem 1rem; background: #666; color: white; border: none; border-radius: 5px; cursor: not-allowed; font-weight: bold; white-space: nowrap;" disabled>Submitted</button>' : '<button onclick="openSubmitAssignmentModal(' + assignment.id + ')" style="padding: 0.6rem 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; white-space: nowrap;">Submit</button>' }
+                    </div>
+                `;
+                assignmentsList.appendChild(assignmentItem);
+            });
+        }
+
+        function loadStudentQuizzes() {
+            const quizList = document.getElementById('quiz-list');
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const studentAnswers = JSON.parse(localStorage.getItem('studentAnswers')) || [];
+
+            // Filter quizzes for enrolled courses with type-safe comparison
+            const relevantQuizzes = quizzes.filter(q => 
+                enrolledCourses.some(id => parseInt(id) === parseInt(q.courseId))
+            );
+
+            if (relevantQuizzes.length === 0) {
+                quizList.innerHTML = '<p style="color: #999;">No quizzes available yet. Enroll in courses to access their quizzes.</p>';
+                return;
+            }
+
+            quizList.innerHTML = '';
+            relevantQuizzes.forEach(quiz => {
+                const course = courses.find(c => c.id === quiz.courseId);
+                const courseName = course ? course.name : 'Unknown Course';
+                const studentAnswer = studentAnswers.find(a => a.quizId === quiz.id && a.studentEmail === localStorage.getItem('userEmail'));
+                const hasAttempted = !!studentAnswer;
+                const score = studentAnswer ? studentAnswer.score : 0;
+
+                const quizItem = document.createElement('div');
+                quizItem.style.cssText = 'background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid ' + (hasAttempted ? '#4caf50' : '#667eea') + ';';
+                quizItem.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h4 style="color: #667eea; margin-bottom: 0.3rem;">❓ ${quiz.title}</h4>
+                            <p style="color: #999; font-size: 0.9rem; margin-bottom: 0.5rem;">📚 Course: ${courseName}</p>
+                            <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.8rem;"><strong>Question:</strong> ${quiz.question}</p>
+                            <div style="background: #f0f0f0; padding: 1rem; border-radius: 5px; margin: 0.5rem 0;">
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>A)</strong> ${quiz.options.A}</p>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>B)</strong> ${quiz.options.B}</p>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>C)</strong> ${quiz.options.C}</p>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0.3rem 0;"><strong>D)</strong> ${quiz.options.D}</p>
+                            </div>
+                            ${hasAttempted ? '<p style="color: #4caf50; font-weight: bold; margin-top: 0.5rem;">✓ Your Answer: <strong>' + studentAnswer.answer + '</strong></p>' : ''}
+                            ${hasAttempted ? '<p style="color: ' + (studentAnswer.correct ? '#4caf50' : '#ff6b6b') + '; font-weight: bold; margin-top: 0.3rem;">' + (studentAnswer.correct ? '✓ Correct!' : '✗ Incorrect') + '</p>' : ''}
+                        </div>
+                        <button style=\"padding: 0.6rem 1rem; background: \" + (hasAttempted ? '#666' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)') + \"; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; white-space: nowrap; margin-left: 1rem;\" onclick=\"submitQuizAnswer(${quiz.id})\" ${hasAttempted ? 'disabled' : ''}>${hasAttempted ? 'Submitted' : 'Submit Answer'}</button>
+                    </div>
+                `;
+                quizList.appendChild(quizItem);
+            });
+        }
+
+        function submitQuizAnswer(quizId) {
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+            const quiz = quizzes.find(q => q.id === quizId);
+            
+            if (!quiz) {
+                alert('Quiz not found');
+                return;
+            }
+
+            // Create beautiful modal instead of using prompt
+            showQuizModal(quiz);
+        }
+
+        function showQuizModal(quiz) {
+            // Create modal overlay
+            const modalOverlay = document.createElement('div');
+            modalOverlay.id = 'quiz-modal-overlay';
+            modalOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2000;
+            `;
+
+            // Create modal container
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                background: white;
+                border-radius: 15px;
+                padding: 2rem;
+                max-width: 600px;
+                width: 90%;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+                max-height: 90vh;
+                overflow-y: auto;
+            `;
+
+            // Build the quiz content
+            let content = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <h2 style="color: #667eea; margin-bottom: 0.5rem;">❓ ${quiz.title}</h2>
+                    <div style="height: 3px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 2px;"></div>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem;">
+                    <p style="color: #333; font-size: 1.1rem; line-height: 1.6; margin: 0;"><strong>Question:</strong><br/>${quiz.question}</p>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <p style="color: #666; font-weight: bold; margin-bottom: 1rem;">Select your answer:</p>
+                    <div id="quiz-options" style="display: grid; gap: 0.8rem;">
+            `;
+
+            // Add options as nice buttons
+            const options = ['A', 'B', 'C', 'D'];
+            options.forEach(opt => {
+                content += `
+                    <label style="
+                        display: flex;
+                        align-items: center;
+                        padding: 1rem;
+                        background: white;
+                        border: 2px solid #e0e0e0;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                    " onmouseover="this.style.borderColor='#667eea'; this.style.backgroundColor='#f8f9fa';" 
+                       onmouseout="this.style.borderColor='#e0e0e0'; this.style.backgroundColor='white';">
+                        <input type="radio" name="quizAnswer" value="${opt}" style="
+                            width: 20px;
+                            height: 20px;
+                            cursor: pointer;
+                            margin-right: 1rem;
+                        ">
+                        <div>
+                            <span style="color: #667eea; font-weight: bold; font-size: 1.1rem;">${opt})</span>
+                            <span style="color: #333; margin-left: 0.5rem;">${quiz.options[opt]}</span>
+                        </div>
+                    </label>
+                `;
+            });
+
+            content += `
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <button onclick="closeQuizModal()" style="
+                        padding: 0.8rem;
+                        background: #e0e0e0;
+                        color: #333;
+                        border: none;
+                        border-radius: 8px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                    " onmouseover="this.style.background='#ccc';" onmouseout="this.style.background='#e0e0e0';">
+                        Cancel
+                    </button>
+                    <button onclick="submitQuizResponse(${quiz.id})" style="
+                        padding: 0.8rem;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        border: none;
+                        border-radius: 8px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                    " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(102, 126, 234, 0.4)';" 
+                       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                        Submit Answer
+                    </button>
+                </div>
+            `;
+
+            modal.innerHTML = content;
+            modalOverlay.appendChild(modal);
+            document.body.appendChild(modalOverlay);
+
+            // Close modal when clicking outside
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) {
+                    closeQuizModal();
+                }
+            });
+        }
+
+        function closeQuizModal() {
+            const modal = document.getElementById('quiz-modal-overlay');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function submitQuizResponse(quizId) {
+            const selectedOption = document.querySelector('input[name="quizAnswer"]:checked');
+            
+            if (!selectedOption) {
+                alert('Please select an answer before submitting');
+                return;
+            }
+
+            const selectedAnswer = selectedOption.value;
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+            const quiz = quizzes.find(q => q.id === quizId);
+
+            if (!quiz) {
+                alert('Quiz not found');
+                return;
+            }
+
+            // Check if answer is correct
+            const isCorrect = selectedAnswer === quiz.correctAnswer;
+            const score = isCorrect ? 1 : 0;
+
+            // Save student answer
+            const studentAnswers = JSON.parse(localStorage.getItem('studentAnswers')) || [];
+            const studentEmail = localStorage.getItem('userEmail');
+
+            const answerRecord = {
+                quizId: quizId,
+                studentEmail: studentEmail,
+                answer: selectedAnswer,
+                correct: isCorrect,
+                score: score,
+                submitDate: new Date().toLocaleDateString(),
+                submitTime: new Date().toLocaleTimeString()
+            };
+
+            studentAnswers.push(answerRecord);
+            localStorage.setItem('studentAnswers', JSON.stringify(studentAnswers));
+
+            // Update progress for this student in the quiz's course
+            const studentEmailForProgress = localStorage.getItem('userEmail');
+            if (quiz && studentEmailForProgress) {
+                updateStudentProgress(studentEmailForProgress, parseInt(quiz.courseId));
+            }
+            // Show result with better formatting
+            closeQuizModal();
+            showResultModal(isCorrect, selectedAnswer, quiz.correctAnswer);
+            
+            setTimeout(() => {
+                loadStudentQuizzes();
+                updateDashboardStatistics();
+            }, 2000);
+        }
+
+        function showResultModal(isCorrect, selectedAnswer, correctAnswer) {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.id = 'result-modal-overlay';
+            modalOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2000;
+            `;
+
+            const modal = document.createElement('div');
+            const bgColor = isCorrect ? '#d4edda' : '#f8d7da';
+            const textColor = isCorrect ? '#155724' : '#721c24';
+            const borderColor = isCorrect ? '#c3e6cb' : '#f5c6cb';
+
+            modal.style.cssText = `
+                background: white;
+                border-radius: 15px;
+                padding: 2.5rem;
+                max-width: 500px;
+                width: 90%;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+                text-align: center;
+                border-left: 5px solid ${isCorrect ? '#28a745' : '#dc3545'};
+            `;
+
+            modal.innerHTML = `
+                <div style="background: ${bgColor}; padding: 1.5rem; border-radius: 10px; border: 2px solid ${borderColor}; margin-bottom: 1.5rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">${isCorrect ? '✓' : '✗'}</div>
+                    <h2 style="color: ${textColor}; margin-bottom: 0.5rem;">${isCorrect ? 'Correct!' : 'Incorrect'}</h2>
+                    <p style="color: ${textColor}; margin: 0; font-size: 1.1rem; font-weight: bold;">
+                        ${isCorrect ? 'Great job! You got it right!' : 'The correct answer is ' + correctAnswer}
+                    </p>
+                </div>
+                <p style="color: #666; margin-bottom: 1rem;">Redirecting to quiz list...</p>
+                <div style="width: 100%; height: 4px; background: #e0e0e0; border-radius: 2px; overflow: hidden;">
+                    <div style="
+                        width: 0%;
+                        height: 100%;
+                        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+                        animation: progress 2s ease-in-out;
+                    "></div>
+                </div>
+                <style>
+                    @keyframes progress {
+                        0% { width: 0%; }
+                        100% { width: 100%; }
+                    }
+                </style>
+            `;
+
+            modalOverlay.appendChild(modal);
+            document.body.appendChild(modalOverlay);
+
+            setTimeout(() => {
+                const resultModal = document.getElementById('result-modal-overlay');
+                if (resultModal) {
+                    resultModal.remove();
+                }
+            }, 2000);
+        }
+
+        // Calculate and persist student progress per course
+        function updateStudentProgress(studentEmail, courseId) {
+            const quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const studentAnswers = JSON.parse(localStorage.getItem('studentAnswers')) || [];
+            const assignmentSubmissions = JSON.parse(localStorage.getItem('assignmentSubmissions')) || [];
+
+            const courseQuizzes = quizzes.filter(q => parseInt(q.courseId) === parseInt(courseId));
+            const courseAssignments = assignments.filter(a => parseInt(a.courseId) === parseInt(courseId));
+
+            // Quiz average (0-100)
+            let quizAvg = 0;
+            if (courseQuizzes.length > 0) {
+                const relevantAnswers = studentAnswers.filter(a => {
+                    const quiz = quizzes.find(q => q.id === a.quizId);
+                    return quiz && parseInt(quiz.courseId) === parseInt(courseId) && a.studentEmail === studentEmail;
+                });
+                if (relevantAnswers.length > 0) {
+                    const total = relevantAnswers.reduce((s, a) => s + (a.score || 0), 0);
+                    // Each quiz score is 0 or 1; convert to percent
+                    quizAvg = (total / (courseQuizzes.length)) * 100;
+                } else {
+                    quizAvg = 0;
+                }
+            }
+
+            // Assignment percent (0-100) with late submissions counting as 50%
+            let assignmentPercent = 0;
+            if (courseAssignments.length > 0) {
+                let totalCredit = 0;
+                courseAssignments.forEach(asg => {
+                    const sub = assignmentSubmissions.find(s => s.assignmentId === asg.id && s.studentEmail === studentEmail);
+                    if (sub) {
+                        const due = new Date(asg.dueDate);
+                        const submitted = new Date(sub.submitDate);
+                        if (submitted <= due) totalCredit += 1;
+                        else totalCredit += 0.5;
+                    }
+                });
+                assignmentPercent = (totalCredit / courseAssignments.length) * 100;
+            }
+
+            // Determine weights (quizzes 50%, assignments 50%) but normalize if one type missing
+            let quizWeight = courseQuizzes.length > 0 ? 0.5 : 0;
+            let assignWeight = courseAssignments.length > 0 ? 0.5 : 0;
+            const weightSum = quizWeight + assignWeight;
+            let progress = 0;
+            if (weightSum === 0) progress = 0;
+            else progress = ((quizAvg * quizWeight) + (assignmentPercent * assignWeight)) / weightSum;
+
+            // Persist into localStorage under studentProgress
+            const studentProgress = JSON.parse(localStorage.getItem('studentProgress')) || [];
+            const existing = studentProgress.find(p => p.studentEmail === studentEmail && parseInt(p.courseId) === parseInt(courseId));
+            const now = new Date().toLocaleString();
+            if (existing) {
+                existing.progress = Math.round(progress);
+                existing.quizAvg = Math.round(quizAvg);
+                existing.assignmentPercent = Math.round(assignmentPercent);
+                existing.lastUpdated = now;
+            } else {
+                studentProgress.push({ studentEmail: studentEmail, courseId: parseInt(courseId), progress: Math.round(progress), quizAvg: Math.round(quizAvg), assignmentPercent: Math.round(assignmentPercent), lastUpdated: now });
+            }
+            localStorage.setItem('studentProgress', JSON.stringify(studentProgress));
+
+            // Refresh UI
+            loadEnrolledCourses();
+            updateDashboardStatistics();
+        }
+
+        // Open modal to submit assignment
+        function openSubmitAssignmentModal(assignmentId) {
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const assignment = assignments.find(a => a.id === assignmentId);
+            if (!assignment) { alert('Assignment not found'); return; }
+
+            const modalOverlay = document.createElement('div');
+            modalOverlay.id = 'assignment-modal-overlay';
+            modalOverlay.style.cssText = 'position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:2100;';
+            const modal = document.createElement('div');
+            modal.style.cssText = 'background:white; padding:1.5rem; border-radius:10px; max-width:600px; width:90%;';
+            modal.innerHTML = `
+                <h3 style="color:#667eea;">Submit Assignment: ${assignment.title}</h3>
+                <p style="color:#666;">📚 Course ID: ${assignment.courseId}</p>
+                <div style="margin-top:1rem;"><label style="display:block; margin-bottom:0.5rem;">Add a message (optional)</label><textarea id="assignment-submit-note" style="width:100%; height:100px;"></textarea></div>
+                <div style="margin-top:0.8rem;"><label>Upload file (optional)</label><input type="file" id="assignment-submit-file" /></div>
+                <div style="text-align:right; margin-top:1rem;"><button onclick="closeAssignmentModal()" style="margin-right:0.5rem;">Cancel</button><button onclick="submitAssignment(${assignmentId})" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:0.6rem 1rem; border:none; border-radius:6px;">Submit</button></div>
+            `;
+            modalOverlay.appendChild(modal);
+            document.body.appendChild(modalOverlay);
+        }
+
+        function closeAssignmentModal() { const m = document.getElementById('assignment-modal-overlay'); if (m) m.remove(); }
+
+        function submitAssignment(assignmentId) {
+            const note = document.getElementById('assignment-submit-note').value || '';
+            const fileInput = document.getElementById('assignment-submit-file');
+            const file = fileInput && fileInput.files && fileInput.files[0];
+            const assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+            const assignment = assignments.find(a => a.id === assignmentId);
+            const studentEmail = localStorage.getItem('userEmail');
+
+            if (!assignment) { alert('Assignment missing'); return; }
+
+            // Read file if provided
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const data = e.target.result;
+                    saveAssignmentSubmission(assignment, studentEmail, note, data);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveAssignmentSubmission(assignment, studentEmail, note, null);
+            }
+            closeAssignmentModal();
+        }
+
+        function saveAssignmentSubmission(assignment, studentEmail, note, fileData) {
+            const assignmentSubmissions = JSON.parse(localStorage.getItem('assignmentSubmissions')) || [];
+            const now = new Date();
+            const submission = {
+                id: Date.now(),
+                assignmentId: assignment.id,
+                courseId: parseInt(assignment.courseId),
+                studentEmail: studentEmail,
+                note: note,
+                fileData: fileData,
+                submitDate: now.toISOString(),
+                submitTime: now.toLocaleTimeString()
+            };
+            assignmentSubmissions.push(submission);
+            localStorage.setItem('assignmentSubmissions', JSON.stringify(assignmentSubmissions));
+
+            // Update progress
+            updateStudentProgress(studentEmail, parseInt(assignment.courseId));
+
+            alert('Assignment submitted successfully');
+            loadStudentAssignments();
+        }
+
+        function startQuiz(quizId) {
+            localStorage.setItem('currentQuizId', quizId);
+            window.location.href = 'quiz-taker.html';
+        }
+
+        function loadStudentMaterials() {
+            const materialsContainer = document.getElementById('student-materials-container');
+            const materials = JSON.parse(localStorage.getItem('courseMaterials')) || [];
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+
+            // Filter materials for enrolled courses only with type-safe comparison
+            const courseMap = {};
+            enrolledCourses.forEach(courseId => {
+                const numericId = parseInt(courseId);
+                const course = courses.find(c => parseInt(c.id) === numericId);
+                if (course) {
+                    courseMap[numericId] = {
+                        name: course.name,
+                        materials: materials.filter(m => parseInt(m.courseId) === numericId)
+                    };
+                }
+            });
+
+            if (enrolledCourses.length === 0 || Object.values(courseMap).every(c => c.materials.length === 0)) {
+                materialsContainer.innerHTML = '<p style="color: #999;">No materials available yet. Enroll in courses to access their materials.</p>';
+                return;
+            }
+
+            materialsContainer.innerHTML = '';
+            Object.entries(courseMap).forEach(([courseId, courseData]) => {
+                if (courseData.materials.length > 0) {
+                    const courseSection = document.createElement('div');
+                    courseSection.className = 'material-card';
+                    
+                    let materialsHtml = `<h3 style="color: #667eea; margin-bottom: 1rem;">📚 ${courseData.name}</h3>`;
+                    
+                    courseData.materials.forEach(material => {
+                        const fileIcon = material.fileName.endsWith('.pdf') ? '📄' : 
+                                       material.fileName.endsWith('.epub') ? '📖' : 
+                                       material.fileName.endsWith('.doc') || material.fileName.endsWith('.docx') ? '📝' : 
+                                       material.fileName.endsWith('.txt') ? '📃' : '📁';
+                        
+                        materialsHtml += `
+                            <div class="material-item">
+                                <div class="material-info">
+                                    <p class="material-title">${fileIcon} ${material.title}</p>
+                                    <p class="material-meta">📄 File: ${material.fileName}</p>
+                                    <p class="material-meta">💾 Size: ${material.fileSize}</p>
+                                    ${material.description ? `<p class="material-description">${material.description}</p>` : ''}
+                                    <p class="material-meta">📅 Uploaded: ${material.createdAt}</p>
+                                </div>
+                                <button onclick="downloadMaterial('${material.id}', '${material.fileName}')" class="download-button">Download</button>
+                            </div>
+                        `;
+                    });
+                    
+                    courseSection.innerHTML = materialsHtml;
+                    materialsContainer.appendChild(courseSection);
+                }
+            });
+        }
+
+        function downloadMaterial(materialId, fileName) {
+            const materials = JSON.parse(localStorage.getItem('courseMaterials')) || [];
+            const material = materials.find(m => m.id == materialId);
+
+            if (!material) {
+                alert('Material not found');
+                return;
+            }
+
+            // Create a data URL and download
+            const link = document.createElement('a');
+            link.href = material.fileData;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showSection(sectionId, event) {
+            event.preventDefault();
+
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all menu items
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Add active class to clicked menu item
+            event.target.classList.add('active');
+
+            // Refresh data based on which section is being viewed
+            switch(sectionId) {
+                case 'overview':
+                    loadEnrolledCourses();
+                    updateDashboardStatistics();
+                    break;
+                case 'courses':
+                    loadAvailableCourses();
+                    break;
+                case 'assignments':
+                    loadStudentAssignments();
+                    break;
+                case 'quiz':
+                    loadStudentQuizzes();
+                    updateDashboardStatistics();
+                    break;
+                case 'materials':
+                    loadStudentMaterials();
+                    break;
+                case 'progress':
+                case 'results':
+                    loadProgressChart();
+                    break;
+                case 'settings':
+                    loadSettingsData('student');
+                    break;
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('userType');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // AI Chatbot Functions
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot-container');
+            chatbot.classList.toggle('active');
+            if (chatbot.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        // Quick attention helper: open chatbot and send a short 'attention' message
+        function askAIAttention() {
+            const askBtn = document.getElementById('ask-ai-button');
+            if (askBtn) askBtn.classList.remove('pulse');
+            const chatbot = document.getElementById('chatbot-container');
+            if (!chatbot.classList.contains('active')) {
+                toggleChatbot();
+            }
+            // Small delay to ensure UI opens and focuses
+            setTimeout(() => {
+                sendChatMessageWithText('Hello AI — please pay attention, I need quick help.');
+                // restore pulse after a while
+                setTimeout(() => { if (askBtn) askBtn.classList.add('pulse'); }, 5000);
+            }, 250);
+        }
+
+        function sendChatMessageWithText(text) {
+            if (!text) return;
+            addChatMessage(text, 'user');
+            setTimeout(() => {
+                const response = getAIResponse(text);
+                addChatMessage(response, 'ai');
+            }, 400);
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            // persist chat history locally
+            try {
+                const now = new Date().toISOString();
+                const history = JSON.parse(localStorage.getItem('chat_history') || '[]');
+                history.push({ sender: 'user', text: message, time: now });
+                localStorage.setItem('chat_history', JSON.stringify(history));
+            } catch (e) { console.warn('Could not save chat history', e); }
+
+            setTimeout(async () => {
+                const response = await getAIResponse(message);
+                addChatMessage(response, 'ai');
+
+                // save AI reply to history
+                try {
+                    const now = new Date().toISOString();
+                    const history = JSON.parse(localStorage.getItem('chat_history') || '[]');
+                    history.push({ sender: 'ai', text: response, time: now });
+                    localStorage.setItem('chat_history', JSON.stringify(history));
+                } catch (e) { console.warn('Could not save chat history', e); }
+            }, 500);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message message-${sender}`;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-icon">🤖</div>
+                    <div>
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        async function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            // Retrieval-augmented support: query server KB search
+            try {
+                const res = await fetch('/api/kb/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: userMessage, top_k: 3 })
+                });
+                if (res.ok) {
+                    const matches = await res.json();
+                    if (matches && matches.length) {
+                        try {
+                            const aiResp = await callOpenAIProxy(userMessage, matches);
+                            if (aiResp) return aiResp;
+                        } catch (e) {
+                            // fallback: return KB content
+                            return matches.map(m => `${m.title}: ${m.content}`).join('\n\n');
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('KB search failed', e);
+            }
+            const studentEmail = localStorage.getItem('userEmail');
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const courseEnrollments = JSON.parse(localStorage.getItem('courseEnrollments')) || [];
+            const studentProgress = JSON.parse(localStorage.getItem('studentProgress')) || [];
+
+            // Get student's enrolled courses
+            const enrolledCourseIds = courseEnrollments
+                .filter(e => e.studentEmail === studentEmail)
+                .map(e => parseInt(e.courseId));
+            const enrolledCourses = courses.filter(c => enrolledCourseIds.includes(parseInt(c.id)));
+
+            // Get student's course names for context
+            const courseNames = enrolledCourses.map(c => c.name.toLowerCase());
+
+            // AI Learning Assistant - Context-Aware Responses
+            
+            // 1. Course Context Detection
+            if (enrolledCourses.length > 0) {
+                // Check if student is asking about their courses
+                for (let course of enrolledCourses) {
+                    const courseName = course.name.toLowerCase();
+                    if (message.includes(courseName.split(' ')[0])) {
+                        return getCourseSpecificHelp(course, message);
+                    }
+                }
+            }
+
+            // 2. Progress Analysis & Encouragement
+            if (message.includes('progress') || message.includes('how am i doing')) {
+                return getProgressAnalysis(studentEmail, enrolledCourses, studentProgress);
+            }
+
+            // 3. Learning Techniques
+            if (message.includes('how to study') || message.includes('study tips') || message.includes('study method') || message.includes('study technique')) {
+                return `📚 **Study Techniques for Better Learning:**
+
+1. **Spaced Repetition** - Review material at increasing intervals (1 day, 3 days, 1 week)
+2. **Active Recall** - Test yourself instead of just re-reading
+3. **Pomodoro Technique** - Study 25 min, break 5 min (repeat 4x, then 15 min break)
+4. **Feynman Technique** - Explain concepts in simple terms as if teaching a child
+5. **Mind Mapping** - Connect concepts visually to see relationships
+6. **Practice Problems** - Solve as many problems as possible
+7. **Teach Others** - Explaining to peers reinforces learning
+
+Which technique would you like to know more about?`;
+            }
+
+            // 4. Concept Explanations
+            if (message.includes('what is') || message.includes('explain') || message.includes('help me understand')) {
+                return getConceptExplanation(message);
+            }
+
+            // 5. Assignment Help (Non-Code)
+            if (message.includes('assignment') || message.includes('homework')) {
+                return `📋 **Assignment Help Guide:**
+
+I can help you with:
+✅ Understanding assignment requirements
+✅ Breaking down complex tasks
+✅ Time management tips
+✅ Research strategies
+✅ Writing effective answers
+
+However, I cannot write the assignment for you (academic integrity!). 
+
+**What specific help do you need?** Tell me:
+- What's the assignment about?
+- What part are you struggling with?
+- What have you tried so far?`;
+            }
+
+            // 6. Quiz & Exam Prep
+            if (message.includes('quiz') || message.includes('exam') || message.includes('test')) {
+                return `📝 **Quiz & Exam Preparation:**
+
+**Before the Quiz:**
+📌 Review all lecture notes
+📌 Practice previous quizzes/exams
+📌 Make flashcards for key terms
+📌 Take practice tests
+📌 Sleep well the night before
+
+**During the Quiz:**
+⏱️ Read questions carefully
+⏱️ Answer easiest questions first
+⏱️ Don't leave blanks - attempt all questions
+⏱️ Review your answers if time permits
+
+**After the Quiz:**
+📊 Analyze wrong answers
+📊 Note concepts to review
+📊 Plan better for next quiz
+
+Which part would you like detailed help with?`;
+            }
+
+            // 7. Time Management
+            if (message.includes('time management') || message.includes('busy') || message.includes('schedule') || message.includes('organize')) {
+                return `⏰ **Time Management for Students:**
+
+**1. Weekly Planning**
+- Sunday: Plan your week (list all deadlines)
+- Identify high-priority tasks
+- Allocate time for each course
+
+**2. Daily Routine**
+- Morning: Review today's goals
+- Mid-day: Complete 1-2 important tasks
+- Evening: Review and plan tomorrow
+- Night: Relaxation + Sleep (7-8 hours)
+
+**3. Assignment Timeline**
+- Due in 2 weeks: Start this week
+- Due in 1 week: Work on it now
+- Due tomorrow: Finish today!
+
+**4. Priority Matrix**
+- Urgent + Important → Do first
+- Important + Not Urgent → Schedule
+- Urgent + Not Important → Delegate
+- Neither → Skip or minimize
+
+What deadline are you struggling with?`;
+            }
+
+            // 8. Motivation & Mindset
+            if (message.includes('motivation') || message.includes('lazy') || message.includes('procrastinate') || message.includes('stuck') || message.includes('frustrated') || message.includes('discouraged')) {
+                return `💪 **Motivation & Mindset:**
+
+**Remember:**
+🎯 Every expert was once a beginner
+🎯 Mistakes are learning opportunities
+🎯 Small progress is still progress
+🎯 You're capable of more than you think
+
+**Overcome Procrastination:**
+1. Break task into tiny steps (15 min each)
+2. Start with the easiest part
+3. Set a timer (works psychologically!)
+4. Reward yourself after each step
+5. Study with a friend (accountability)
+
+**When You're Stuck:**
+- Take a 10-minute break (walk, water, fresh air)
+- Come back with fresh eyes
+- Explain the problem to a friend
+- Try a different approach
+- Ask for help (it's strength, not weakness!)
+
+**Your Progress:** You've already enrolled in ${enrolledCourses.length} course(s) - that's awesome! 🌟
+
+What's making you feel discouraged right now?`;
+            }
+
+            // 9. Course Navigation Help
+            if (message.includes('course') || message.includes('enroll') || message.includes('browse')) {
+                if (enrolledCourses.length === 0) {
+                    return `🎓 **Get Started with Courses!**
+
+You haven't enrolled in any courses yet. Here's how:
+
+1. Go to **Browse Courses** section
+2. Explore available courses (${courses.length} available!)
+3. Click **Enroll** on any course
+4. Start learning immediately!
+
+**Once enrolled, you'll get:**
+📖 Lessons and study materials
+📝 Assignments to practice
+🎯 Quizzes to test knowledge
+📊 Progress tracking dashboard
+
+Which course topics interest you most?`;
+                } else {
+                    let response = `🎓 **Your Enrolled Courses:**\n\n`;
+                    enrolledCourses.forEach((c, i) => {
+                        const progress = studentProgress.find(p => p.studentEmail === studentEmail && parseInt(p.courseId) === parseInt(c.id));
+                        const progressVal = progress ? progress.progress : 0;
+                        response += `${i + 1}. **${c.name}** - ${progressVal}% complete\n`;
+                    });
+                    response += `\n**What would you like to do?**
+- Get help with a specific course
+- Improve your progress
+- Access course materials
+- Understand a concept`;
+                    return response;
+                }
+            }
+
+            // 10. Specific Subject Help
+            const subjectHelp = {
+                'math': `🔢 **Math Learning Tips:**
+- Master fundamentals first (don't skip ahead)
+- Practice problems daily (30+ per topic)
+- Use visualization (draw diagrams)
+- Learn WHY, not just HOW
+- Connect to real-world applications
+- Review basic formulas regularly
+
+**Common Math Topics:**
+- Algebra: Variables, equations, functions
+- Geometry: Shapes, proofs, angles
+- Calculus: Derivatives, integrals, limits
+- Statistics: Mean, median, probability
+
+What math topic do you need help with?`,
+                
+                'computer science': `💻 **Computer Science Learning Path:**
+- Start with fundamentals (variables, loops, functions)
+- Code along with tutorials (don't just watch)
+- Build projects to reinforce learning
+- Debug your own code (valuable skill!)
+- Learn algorithms and data structures
+- Practice coding problems daily (LeetCode, HackerRank)
+
+**Key Topics:**
+- Programming basics
+- Data structures (arrays, linked lists, trees)
+- Algorithms (sorting, searching, recursion)
+- Object-oriented programming
+- Web development, databases, etc.
+
+What specific topic interests you?`,
+                
+                'programming': `💻 **Programming Master Tips:**
+- Build projects (best way to learn)
+- Read other people's code
+- Don't memorize, understand logic
+- Use debugging tools
+- Comment your code well
+- Version control (Git)
+- Join coding communities
+
+**Best Practice:**
+1. Understand the problem
+2. Plan your solution
+3. Code incrementally (small steps)
+4. Test frequently
+5. Refactor and improve
+
+What language are you learning?`,
+
+                'science': `🔬 **Science Learning Strategy:**
+- Connect theory to real-world examples
+- Do hands-on experiments if possible
+- Watch documentaries
+- Visualize processes
+- Create concept maps
+- Quiz yourself regularly
+- Discuss with peers
+
+**Key branches:**
+- Physics: Forces, energy, motion
+- Chemistry: Elements, reactions, bonds
+- Biology: Life, cells, organisms
+- Earth Science: Planet, weather, geology
+
+Which science interests you?`
+            };
+
+            for (let [subject, help] of Object.entries(subjectHelp)) {
+                if (message.includes(subject)) {
+                    return help;
+                }
+            }
+
+            // 11. Problem-Solving Framework
+            if (message.includes('problem') || message.includes('solve') || message.includes('stuck on')) {
+                return `🔍 **Problem-Solving Framework:**
+
+**Step 1: Understand**
+- Read carefully (3x if needed)
+- Identify what's given
+- Identify what's needed
+- Rephrase in your own words
+
+**Step 2: Plan**
+- Brainstorm approaches
+- Choose the best one
+- Break into sub-problems
+- Outline your solution
+
+**Step 3: Execute**
+- Work step-by-step
+- Show all work
+- Check arithmetic/logic
+- Keep organized
+
+**Step 4: Review**
+- Does the answer make sense?
+- Can you verify it?
+- Is there a simpler way?
+- Can you apply this elsewhere?
+
+**Tell me:**
+- What subject is this from?
+- What have you tried?
+- Where specifically are you stuck?`;
+            }
+
+            // 12. General Learning Encouragement (simplified)
+            if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
+                let greeting = `Hello! Welcome to EduAI. I can explain course topics, give quick study tips, help with assignments, and show your progress.`;
+                if (enrolledCourses.length > 0) {
+                    greeting += ` You are enrolled in ${enrolledCourses.length} course(s): ` + enrolledCourses.map(c => c.name).join(', ') + `.`;
+                } else {
+                    greeting += ` You are not enrolled in any courses yet. Browse courses to get started.`;
+                }
+                greeting += ` What would you like help with today?`;
+                return greeting;
+            }
+
+            // 13. Default Response (Catch-all, simplified)
+            return `I didn't understand that. I can:\n- Explain course concepts\n- Give study tips\n- Help with assignments and quizzes\n- Help with exam prep\n- Show your course progress\n\nWhat would you like help with?`;
+        }
+
+        function getCourseSpecificHelp(course, message) {
+            const courseResources = {
+                'computer science': {
+                    topics: ['variables', 'loops', 'functions', 'data structures', 'algorithms', 'oop'],
+                    tips: '💻 Start with fundamentals, code daily, build projects'
+                },
+                'machine learning': {
+                    topics: ['algorithms', 'training', 'models', 'data', 'accuracy', 'datasets'],
+                    tips: '🤖 Understand math concepts, practice with real datasets, experiment with models'
+                },
+                'mathematics': {
+                    topics: ['calculus', 'algebra', 'geometry', 'statistics', 'proofs', 'equations'],
+                    tips: '🔢 Practice problems daily, visualize concepts, understand fundamentals'
+                },
+                'dbms': {
+                    topics: ['sql', 'queries', 'database', 'tables', 'normalization', 'joins'],
+                    tips: '💾 Practice SQL queries, understand normalization, design databases'
+                },
+                'dsa': {
+                    topics: ['sorting', 'searching', 'trees', 'graphs', 'linked lists', 'stacks'],
+                    tips: '🌳 Code algorithms, visualize structures, solve practice problems'
+                }
+            };
+
+            const courseName = course.name.toLowerCase();
+            const resource = Object.keys(courseResources).find(key => courseName.includes(key));
+            
+            if (resource) {
+                return `📖 **${course.name} - Learning Guide**
+
+**Course Description:**
+${course.description}
+
+**Key Topics to Master:**
+${courseResources[resource].topics.map(t => '- ' + t.charAt(0).toUpperCase() + t.slice(1)).join('\n')}
+
+**Learning Tips:**
+${courseResources[resource].tips}
+
+**Your Action Plan:**
+1. Review the course materials in Materials section
+2. Complete all assignments to build practical skills
+3. Take quizzes to assess your understanding
+4. Track your progress in the Progress section
+5. Don't hesitate to ask questions
+
+What specific topic from ${course.name} would you like help with?`;
+            }
+
+            return `📖 **${course.name}**\n\n${course.description}\n\nWhat would you like to learn about this course?`;
+        }
+
+        // Simple keyword-based KB matcher (returns best matches)
+        function getKBMatches(message, kb) {
+            if (!kb || !kb.length) return [];
+            const words = message.split(/\W+/).filter(Boolean).map(w => w.toLowerCase());
+            const scores = kb.map(item => {
+                const text = (item.title + ' ' + item.content).toLowerCase();
+                let score = 0;
+                for (const w of words) {
+                    if (w.length < 3) continue;
+                    if (text.includes(w)) score += 1;
+                }
+                return { id: item.id, score, item };
+            }).filter(s => s.score > 0).sort((a,b) => b.score - a.score);
+            return scores.slice(0,3).map(s => s.item);
+        }
+
+        // Call OpenAI Chat Completions with provided context (requires API key saved in localStorage)
+        async function callOpenAIProxy(userMessage, matches) {
+            const contextText = matches.map(m => `Title: ${m.title}\n${m.content}`).join('\n\n');
+            const systemPrompt = `You are EduAI assistant. Use the provided context to answer the user's question. If the context fully answers the question, base your answer on it. If not, provide a concise helpful answer and indicate when the context didn't contain enough information.`;
+
+            const payload = {
+                model: 'gpt-3.5-turbo',
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: `Context:\n${contextText}\n\nUser question: ${userMessage}` }
+                ],
+                max_tokens: 500,
+                temperature: 0.2
+            };
+
+            const res = await fetch('/api/openai', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const text = await res.text();
+                throw new Error('Proxy error: ' + res.status + ' ' + text);
+            }
+
+            const data = await res.json();
+            const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+            return reply ? reply.trim() : '';
+        }
+
+        function getProgressAnalysis(studentEmail, enrolledCourses, studentProgress) {
+            if (enrolledCourses.length === 0) {
+                return '📊 You haven\'t enrolled in any courses yet! Start by exploring courses in the Browse Courses section. 🎓';
+            }
+
+            let analysis = `📊 **Your Learning Progress Analysis:**\n\n`;
+            let totalProgress = 0;
+            let completedCourses = 0;
+
+            enrolledCourses.forEach(course => {
+                const progress = studentProgress.find(p => p.studentEmail === studentEmail && parseInt(p.courseId) === parseInt(course.id));
+                const progressVal = progress ? progress.progress : 0;
+                totalProgress += progressVal;
+                if (progressVal >= 100) completedCourses++;
+                
+                const status = progressVal === 0 ? '⏱️ Not Started' : progressVal < 30 ? '🚀 Just Started' : progressVal < 70 ? '📚 In Progress' : progressVal < 100 ? '⏁ Almost Done' : '✅ Completed';
+                analysis += `**${course.name}** - ${progressVal}% ${status}\n`;
+            });
+
+            const avgProgress = Math.round(totalProgress / enrolledCourses.length);
+            analysis += `\n**Overall Average:** ${avgProgress}%\n`;
+            analysis += `**Completed Courses:** ${completedCourses}/${enrolledCourses.length}\n\n`;
+
+            if (avgProgress >= 80) {
+                analysis += `🌟 **Excellent Work!** You're a top performer! Keep up this amazing momentum!\n`;
+            } else if (avgProgress >= 60) {
+                analysis += `👍 **Good Progress!** You're on the right path. A little more effort will get you to excellence!\n`;
+            } else if (avgProgress >= 40) {
+                analysis += `📈 **Decent Start!** You've begun well. Increase your study time to accelerate progress!\n`;
+            } else if (avgProgress > 0) {
+                analysis += `🚀 **You're Beginning!** Every master was once a beginner. Keep consistent and you'll see rapid improvement!\n`;
+            } else {
+                analysis += `💡 **Time to Start!** Pick a course and take the first step. Small progress is still progress!\n`;
+            }
+
+            analysis += `\n**Next Steps:**
+- Focus on ${completedCourses < enrolledCourses.length ? 'incomplete courses' : 'reviewing completed courses'}
+- Complete pending assignments
+- Retake quizzes to improve scores
+- Study materials regularly
+
+You've got this! 💪`;
+            return analysis;
+        }
+
+        function getConceptExplanation(message) {
+            const concepts = {
+                'variable': 'A **variable** is a named container that stores a value. Think of it like a box with a label - the label is the variable name, and what\'s inside is the value.',
+                'loop': 'A **loop** repeats code multiple times. Like doing 10 pushups - you repeat the same motion 10 times. Types: for loop, while loop, do-while.',
+                'function': 'A **function** is a reusable block of code. Like a recipe - you write it once, use it many times. It takes inputs (ingredients) and produces outputs (dish).',
+                'algorithm': 'An **algorithm** is a step-by-step procedure to solve a problem. Like a recipe or directions to a place - follow each step in order.',
+                'data structure': 'A **data structure** organizes data for efficient access and modification. Like filing cabinets: arrays, linked lists, trees, graphs, etc.',
+                'database': 'A **database** stores and organizes large amounts of data. Like a digital filing system with folders (tables), documents (records), and labels (fields).',
+                'recursion': 'A **recursive function** calls itself. Like looking in a mirror reflected by another mirror - infinite reflections!',
+                'array': 'An **array** is a collection of items in a specific order. Like a row of numbered boxes - each box holds a value, accessed by its position number.',
+            };
+
+            for (let [concept, explanation] of Object.entries(concepts)) {
+                if (message.includes(concept)) {
+                    return `💡 **${concept.charAt(0).toUpperCase() + concept.slice(1)}**\n\n${explanation}\n\n**Example:** Need a specific example for your course?`;
+                }
+            }
+
+            return 'I can explain many concepts! Try asking about: variable, loop, function, algorithm, database, array, recursion, etc. Which would you like to understand?';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Settings functions
+        function loadSettingsData(role) {
+            const userEmail = localStorage.getItem('userEmail');
+            const userName = localStorage.getItem('userName');
+            const userPhoto = localStorage.getItem('userPhoto');
+            
+            // Get user data from students/teachers array
+            const users = JSON.parse(localStorage.getItem(role === 'student' ? 'students' : 'teachers')) || [];
+            const userRecord = users.find(u => u.email === userEmail) || {};
+
+            // Populate fields
+            document.getElementById('settings-name').value = userName || '';
+            document.getElementById('settings-email').value = userEmail || '';
+            document.getElementById('settings-contact').value = userRecord.contact || '';
+            document.getElementById('settings-class').value = userRecord.class || '';
+            document.getElementById('settings-section').value = userRecord.section || '';
+
+            const photoEl = document.getElementById('profile-photo-large');
+            if (photoEl) {
+                if (userPhoto) {
+                    photoEl.src = userPhoto;
+                } else {
+                    photoEl.src = 'https://via.placeholder.com/240?text=You';
+                }
+            }
+        }
+
+        function updateSettingsPhoto() {
+            const fileInput = document.getElementById('settings-photo-file');
+            const file = fileInput && fileInput.files && fileInput.files[0];
+            if (!file) { alert('No file selected'); return; }
+
+            if (!file.type.startsWith('image/')) { alert('Only image files allowed'); return; }
+            if (file.size > 5 * 1024 * 1024) { alert('File must be under 5MB'); return; }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const photoData = e.target.result;
+                localStorage.setItem('userPhoto', photoData);
+                const photoEl = document.getElementById('profile-photo-large');
+                if (photoEl) photoEl.src = photoData;
+                
+                // Also update header photo
+                const headerPhotoEl = document.getElementById('student-photo');
+                if (headerPhotoEl) headerPhotoEl.src = photoData;
+
+                alert('Photo updated successfully');
+                fileInput.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeSettingsPhoto() {
+            localStorage.removeItem('userPhoto');
+            const photoEl = document.getElementById('profile-photo-large');
+            if (photoEl) photoEl.src = 'https://via.placeholder.com/240?text=You';
+            const headerPhotoEl = document.getElementById('student-photo');
+            if (headerPhotoEl) headerPhotoEl.src = 'https://via.placeholder.com/96?text=You';
+            alert('Photo removed');
+        }
+
+        function saveSettingsChanges() {
+            const userEmail = localStorage.getItem('userEmail');
+            const newName = document.getElementById('settings-name').value || '';
+            const newContact = document.getElementById('settings-contact').value || '';
+            const newClass = document.getElementById('settings-class').value || '';
+            const newSection = document.getElementById('settings-section').value || '';
+
+            if (!newName) { alert('Name is required'); return; }
+
+            // Update localStorage quick references
+            localStorage.setItem('userName', newName);
+
+            // Update students array
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const idx = students.findIndex(s => s.email === userEmail);
+            if (idx !== -1) {
+                students[idx].name = newName;
+                students[idx].contact = newContact;
+                students[idx].class = newClass;
+                students[idx].section = newSection;
+                localStorage.setItem('students', JSON.stringify(students));
+            }
+
+            // Update UI
+            const nameEl = document.getElementById('student-name');
+            if (nameEl) nameEl.textContent = newName;
+            const profileNameEl = document.getElementById('profile-name');
+            if (profileNameEl) profileNameEl.textContent = newName;
+
+            alert('Settings saved successfully');
+        }
+
+        function requestAccountDeletion() {
+            const userEmail = localStorage.getItem('userEmail');
+            const userName = localStorage.getItem('userName');
+
+            if (!confirm('Are you sure you want to request account deletion? This will send a request to administrators for review.')) return;
+
+            // Create or update deletion requests
+            const deletionRequests = JSON.parse(localStorage.getItem('accountDeletionRequests')) || [];
+            const existing = deletionRequests.find(r => r.email === userEmail);
+
+            if (existing) {
+                alert('You have already submitted a deletion request. An administrator will review it soon.');
+                return;
+            }
+
+            const request = {
+                email: userEmail,
+                name: userName,
+                userType: 'student',
+                requestDate: new Date().toLocaleString(),
+                status: 'pending'
+            };
+
+            deletionRequests.push(request);
+            localStorage.setItem('accountDeletionRequests', JSON.stringify(deletionRequests));
+
+            alert('Account deletion request submitted. Administrators will review your request within 24 hours.');
+        }
+    </script>
+</body>
+</html>
